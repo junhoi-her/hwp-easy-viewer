@@ -59,6 +59,7 @@ const navBlocked = page.url() === before;
 await page.evaluate(() => { window.print = () => { window.__printed = true; }; });
 await page.click('#btn_more');   // 더보기 메뉴 안에 있다
 await page.click('#btn_print');
+if (await page.locator('#dlg_print[open]').count()) await page.click('#btn_printOk');   // 여러 쪽 문서는 쪽 고르기 창이 뜬다(기본 : 전체)
 await page.waitForFunction(() => window.__printed === true, null, { timeout: 120000 });
 const printPages = await page.locator('#sec_print .print-page').count();
 

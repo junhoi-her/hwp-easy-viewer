@@ -6,7 +6,7 @@ import {
 import { showAbout } from './about.js';
 import { Viewer } from './viewer.js';
 import { DocumentSearch } from './search.js';
-import { preparePrint, clearPrint } from './print.js';
+import { preparePrint, clearPrint, parsePageRange } from './print.js';
 import { host } from './host.js';
 
 const $ = (id) => document.getElementById(id);
@@ -400,6 +400,61 @@ $('btn_prev').addEventListener('click', () => move(-1));
 $('btn_closeSearch').addEventListener('click', closeSearch);
 
 // ---------- 인쇄 / PDF ----------
+// 인쇄할 쪽을 묻는다 : 전체 / 현재 쪽 / 범위. 고른 쪽 번호(0부터) 배열을 돌려주고, 취소하면 null.
+function askPrintPages() {
+  const dlg = $('dlg_print');
+  const range = $('txt_printRange');
+  const msg = $('spa_printMsg');
+  const total = viewer.pageCount;
+  const now = viewer.currentPage();
+  $('spa_printAll').textContent = `전체 (${total}쪽)`;
+  $('spa_printCurrent').textContent = `현재 쪽 (${now + 1}쪽)`;
+  $('rdo_printAll').checked = true;
+  range.value = '';
+  msg.hidden = true;
+  return new Promise((resolve) => {
+    const done = (value) => {
+      $('frm_print').onsubmit = null;
+      $('btn_printCancel').onclick = null;
+      dlg.oncancel = null;
+      range.onfocus = null;
+      range.oninput = null;
+      dlg.close();
+      resolve(value);
+    };
+    // 범위 칸을 누르거나 적으면 "범위 지정"을 고른 것으로 본다
+    range.onfocus = () => { $('rdo_printRange').checked = true; };
+    range.oninput = () => {
+      $('rdo_printRange').checked = true;
+      msg.hidden = true;
+    };
+    $('frm_print').onsubmit = (e) => {
+      e.preventDefault();
+      if ($('rdo_printCurrent').checked) {
+        done([now]);
+      } else if ($('rdo_printRange').checked) {
+        const parsed = parsePageRange(range.value, total);
+        if (parsed.error) {
+          msg.textContent = parsed.error;
+          msg.hidden = false;
+          range.focus();
+          return;
+        }
+        done(parsed.pages);
+      } else {
+        done(Array.from({ length: total }, (_, p) => p));
+      }
+    };
+    $('btn_printCancel').onclick = () => done(null);
+    dlg.oncancel = (e) => {
+      e.preventDefault();
+      done(null);
+    };
+    dlg.showModal();
+    $('rdo_printAll').focus();
+  });
+}
+
 let printing = false;
 async function doPrint() {
   if (!viewer.pageCount || printing) {
@@ -407,10 +462,16 @@ async function doPrint() {
   }
   printing = true;
   try {
+    // 한 쪽짜리 문서는 고를 것이 없으니 바로 인쇄한다
+    const seq = openSeq;
+    const picked = viewer.pageCount > 1 ? await askPrintPages() : [0];
+    if (!picked || seq !== openSeq) {
+      return;   // 취소했거나, 묻는 사이에 다른 문서가 열렸다
+    }
     status('인쇄 준비 중…', 0);
-    await preparePrint(viewer, $('sec_print'), (i, n) => status(`인쇄 준비 중… ${i}/${n}`, 0));
+    await preparePrint(viewer, $('sec_print'), picked, (i, n) => status(`인쇄 준비 중… ${i}/${n}`, 0));
     status('');
-    const first = viewer.pages[0].info;
+    const first = viewer.pages[picked[0]].info;
     host.print(docTitle, { w: first.width * 25.4 / 96, h: first.height * 25.4 / 96 });
   } catch (err) {
     console.error(err);

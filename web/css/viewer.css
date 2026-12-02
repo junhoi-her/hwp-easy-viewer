@@ -273,7 +273,7 @@ body { display: flex; flex-direction: column; }
 .dialog h2 { margin: 0 0 8px; font-size: 18px; }
 .dialog h3 { margin: 16px 0 8px; font-size: 15px; }
 .dialog p { font-size: 14px; line-height: 1.5; color: #444; }
-.dialog input[type=password] {
+.dialog input[type=password], .dialog input[type=text] {
   width: 100%;
   height: 40px;
   padding: 0 10px;
@@ -281,6 +281,10 @@ body { display: flex; flex-direction: column; }
   border-radius: 6px;
   font-size: 16px;
 }
+/* 인쇄할 쪽 고르기 — 한 줄에 하나씩, 손가락으로 누르기 좋은 높이 */
+.dialog .choice { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; }
+.dialog .choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.dialog .dialog-error { margin: 8px 0 0; color: #c62828; }
 .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .dialog-buttons button {
   min-width: 72px;

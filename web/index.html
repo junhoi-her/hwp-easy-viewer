@@ -88,6 +88,22 @@
     </form>
   </dialog>
 
+  <!-- 인쇄할 쪽 고르기 : 전체 / 현재 쪽 / 범위. 고른 쪽만 준비해 OS 인쇄 화면으로 넘긴다 -->
+  <dialog id="dlg_print" class="dialog">
+    <form id="frm_print">
+      <h2>인쇄 · PDF 저장</h2>
+      <label class="choice"><input id="rdo_printAll" type="radio" name="printScope" value="all" checked><span id="spa_printAll">전체</span></label>
+      <label class="choice"><input id="rdo_printCurrent" type="radio" name="printScope" value="current"><span id="spa_printCurrent">현재 쪽</span></label>
+      <label class="choice"><input id="rdo_printRange" type="radio" name="printScope" value="range"><span>범위 지정</span></label>
+      <input id="txt_printRange" type="text" placeholder="예: 1-5 또는 1,3,6-7" autocomplete="off" enterkeyhint="done" aria-label="인쇄할 쪽 범위">
+      <p id="spa_printMsg" class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button id="btn_printCancel" type="button">취소</button>
+        <button id="btn_printOk" type="submit">인쇄</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- 앱 정보 : 아이콘·이름·버전을 가운데에 두고 아래에 "항목 — 값" 줄을 놓는다 -->
   <dialog id="dlg_about" class="dialog dialog-about">
     <img class="about-icon" src="img/app-icon.svg" alt="" width="88" height="88">

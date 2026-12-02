@@ -270,9 +270,25 @@ export class Viewer {
     this.viewport.scrollTo({ top: Math.max(0, top), left: Math.max(0, left) });
   }
 
-  /** 인쇄용으로 전체 페이지 SVG 를 만든다(화면 가상화와 별개). */
-  *printPages() {
+  /** 지금 화면 가운데에 걸쳐 있는 쪽(0부터). 문서가 없으면 0. */
+  currentPage() {
+    const mid = this.viewport.scrollTop + this.viewport.clientHeight / 2;
+    let best = 0;
     for (let p = 0; p < this.pages.length; p++) {
+      if (this.pages[p].el.offsetTop > mid) {
+        break;
+      }
+      best = p;
+    }
+    return best;
+  }
+
+  /** 인쇄용으로 고른 쪽(0부터, 차례대로)의 SVG 를 만든다(화면 가상화와 별개). */
+  *printPages(indices) {
+    for (const p of indices) {
+      if (!this.pages[p]) {
+        continue;
+      }
       yield { info: this.pages[p].info, svg: toSafeSvg(this.doc.renderPageSvg(p), `print${p}`, this.svgOptions) };
     }
   }
