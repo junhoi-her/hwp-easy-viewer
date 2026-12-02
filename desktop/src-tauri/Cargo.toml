@@ -1,0 +1,19 @@
+[package]
+name = "hwp-easy-viewer"
+version = "0.1.0"
+description = "HWP 간편 뷰어 (Windows)"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# 플러그인을 쓰지 않는다 — 파일 열기는 WebView2 기본 파일 대화상자, 인쇄는 window.print().
+tauri = { version = "2", features = [] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true
+panic = "abort"

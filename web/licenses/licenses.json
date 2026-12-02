@@ -1,0 +1,37 @@
+[
+  {
+    "name": "rhwp (@rhwp/core)",
+    "license": "MIT",
+    "files": ["vendor/rhwp/LICENSE", "vendor/rhwp/notices/THIRD_PARTY_LICENSES.md"]
+  },
+  {
+    "name": "AndroidX (core, activity, webkit)",
+    "license": "Apache-2.0",
+    "platform": "android",
+    "files": ["licenses/Apache-2.0.txt"]
+  },
+  {
+    "name": "나눔명조 (NanumMyeongjo)",
+    "license": "SIL Open Font License 1.1",
+    "platform": "android",
+    "files": ["fonts/NanumMyeongjo-OFL.txt"]
+  },
+  {
+    "name": "Tauri",
+    "license": "MIT 또는 Apache-2.0",
+    "platform": "desktop",
+    "files": ["licenses/tauri-MIT.txt"]
+  },
+  {
+    "name": "wry",
+    "license": "MIT 또는 Apache-2.0",
+    "platform": "desktop",
+    "files": ["licenses/wry-MIT.txt"]
+  },
+  {
+    "name": "tao",
+    "license": "Apache-2.0",
+    "platform": "desktop",
+    "files": ["licenses/tao-LICENSE.txt"]
+  }
+]

@@ -1,0 +1,512 @@
+// 화면 연결부 — 버튼·키보드·셸 진입점을 뷰어·검색·인쇄에 잇는다.
+import {
+  initEngine, isEngineReady, openDocument, openDocumentWithPassword, isPasswordRequired, isWrongPassword, engineVersion,
+  releaseOldEngines,
+} from './engine.js';
+import { showAbout } from './about.js';
+import { Viewer } from './viewer.js';
+import { DocumentSearch } from './search.js';
+import { preparePrint, clearPrint } from './print.js';
+import { host } from './host.js';
+
+const $ = (id) => document.getElementById(id);
+
+const viewer = new Viewer($('sec_viewport'), $('sec_pages'), { serifFallback: host.serifFallback });
+const search = new DocumentSearch(viewer);
+let hits = [];
+let current = -1;
+let docTitle = '';
+
+// ---------- 상태 표시 ----------
+let statusTimer = 0;
+function status(msg, ms = 2500) {
+  const el = $('sec_status');
+  el.textContent = msg;
+  el.hidden = !msg;
+  clearTimeout(statusTimer);
+  if (msg && ms > 0) {
+    statusTimer = setTimeout(() => { el.hidden = true; }, ms);
+  }
+}
+
+// ---------- 열기 진행 표시 ----------
+// 엔진이 진행률을 주지 않으므로 흐르는 막대 + 문구로 알린다.
+// 문구는 문서가 없으면 화면 가운데, 이미 문서가 떠 있으면 아래 알림에 둔다.
+const MSG_ENGINE = '뷰어를 준비하는 중…';
+const MSG_OPENING = '문서를 여는 중…';
+const MSG_OPENING_SLOW = '문서를 여는 중… 큰 문서는 시간이 걸릴 수 있습니다.';
+const SLOW_MS = 5000;
+let slowTimer = 0;
+
+function busyText(msg) {
+  if (viewer.pageCount) {
+    status(msg, 0);
+  } else {
+    $('sec_empty').hidden = true;
+    $('spa_opening').textContent = msg;
+    $('sec_opening').hidden = false;
+  }
+}
+
+/** slowMsg 를 주면 오래 걸릴 때 그 문구로 바꾼다(읽기 대기 중에만 — 파싱 중에는 타이머가 돌지 못한다). */
+function showBusy(msg, slowMsg) {
+  $('sec_progress').hidden = false;
+  busyText(msg);
+  clearTimeout(slowTimer);
+  if (slowMsg) {
+    slowTimer = setTimeout(() => busyText(slowMsg), SLOW_MS);
+  }
+}
+
+function hideBusy() {
+  clearTimeout(slowTimer);
+  $('sec_progress').hidden = true;
+  $('sec_opening').hidden = true;
+  $('sec_empty').hidden = viewer.pageCount > 0;
+  status('');
+}
+
+// 파싱은 메인 스레드를 잡는다. 그 전에 진행 표시가 실제로 그려지도록 두 프레임을 기다린다.
+// 화면이 가려져 있으면 프레임이 오지 않으므로 시간 제한을 같이 둔다.
+function nextPaint() {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+    setTimeout(resolve, 300);
+  });
+}
+
+function setEnabled(on) {
+  for (const id of ['btn_zoomOut', 'btn_zoomIn', 'btn_search', 'btn_print']) {
+    $(id).disabled = !on;
+  }
+}
+
+// ---------- 문서 열기 ----------
+// 암호 입력 창. 취소하면 null. 암호는 이 함수 밖으로 보관하지 않는다.
+function askPassword(wrong) {
+  const dlg = $('dlg_password');
+  const input = $('sct_password');
+  $('spa_passwordMsg').textContent = wrong
+    ? '암호가 맞지 않습니다. 다시 입력해 주세요.'
+    : '문서를 열 암호를 입력해 주세요.';
+  input.value = '';
+  return new Promise((resolve) => {
+    const done = (value) => {
+      $('frm_password').onsubmit = null;
+      $('btn_passwordCancel').onclick = null;
+      dlg.oncancel = null;
+      input.value = '';
+      dlg.close();
+      resolve(value);
+    };
+    $('frm_password').onsubmit = (e) => {
+      e.preventDefault();
+      done(input.value);
+    };
+    $('btn_passwordCancel').onclick = () => done(null);
+    dlg.oncancel = (e) => {
+      e.preventDefault();
+      done(null);
+    };
+    dlg.showModal();
+    input.focus();
+  });
+}
+
+async function openWithPrompt(bytes) {
+  try {
+    return await openDocument(bytes);
+  } catch (err) {
+    if (!isPasswordRequired(err)) {
+      throw err;
+    }
+  }
+  let wrong = false;
+  for (;;) {
+    hideBusy();   // 암호 창이 떠 있는 동안은 진행 표시를 내린다
+    const password = await askPassword(wrong);
+    if (password === null) {
+      return null;
+    }
+    showBusy(MSG_OPENING);
+    await nextPaint();
+    try {
+      return await openDocumentWithPassword(bytes, password);
+    } catch (err) {
+      if (!isWrongPassword(err) && !isPasswordRequired(err)) {
+        throw err;
+      }
+      wrong = true;
+    }
+  }
+}
+
+const OPEN_ERRORS = {
+  engine: '뷰어 엔진을 불러오지 못했습니다.',
+  read: '문서를 읽지 못했습니다.',
+  parse: '문서를 열지 못했습니다. HWP·HWPX 형식인지 확인해 주세요.',
+};
+const MSG_TOO_LARGE = '문서가 너무 커서 열지 못했습니다.';
+const MSG_LARGE_OR_BROKEN = '문서를 열지 못했습니다. 문서가 너무 크거나 손상되었을 수 있습니다.';
+const MSG_MEMORY_CLOSED = '메모리가 부족해 문서가 닫혔습니다. 문서가 너무 크면 열리지 않을 수 있습니다.';
+
+/** 열기 실패 안내 문구. 메모리가 모자라 실패한 경우를 형식 오류와 구분한다. */
+function openErrorMessage(stage, err) {
+  if (stage === 'engine') {
+    return OPEN_ERRORS.engine;
+  }
+  // 버퍼를 잡지 못함(RangeError) 또는 엔진·브라우저가 메모리 부족을 직접 알린 경우
+  const text = String(err?.message ?? err);
+  // 오류는 엔진 틀(다른 창) 안에서 만들어질 수 있어 instanceof 가 아니라 이름으로 가린다.
+  if (err?.name === 'RangeError' ||/out of memory|allocation failed|array buffer allocation|invalid array length|invalid typed array length/i.test(text)) {
+    return MSG_TOO_LARGE;
+  }
+  // 엔진(WASM)이 중단된 경우 — 메모리 부족과 손상 문서를 구분할 수 없다.
+  if (err?.name === 'RuntimeError') {
+    return MSG_LARGE_OR_BROKEN;
+  }
+  return OPEN_ERRORS[stage];
+}
+let openSeq = 0;
+
+/** 문서를 연다. read 는 문서 바이트를 돌려주는 비동기 함수 — 읽는 동안에도 진행 표시가 보이게 여기서 부른다. */
+async function openFrom(read, name) {
+  const seq = ++openSeq;
+  let stage = 'engine';
+  try {
+    if (!isEngineReady()) {
+      showBusy(MSG_ENGINE);
+      await initEngine();
+    }
+    stage = 'read';
+    showBusy(MSG_OPENING, MSG_OPENING_SLOW);
+    const bytes = await read();
+    if (seq !== openSeq) {
+      return;   // 더 새 열기가 시작됐다 — 진행 표시는 그쪽이 맡는다
+    }
+    stage = 'parse';
+    clearTimeout(slowTimer);
+    await nextPaint();
+    const doc = await openWithPrompt(bytes);
+    if (!doc) {
+      hideBusy();
+      return;
+    }
+    closeSearch();
+    search.reset();
+    clearPrint($('sec_print'));
+    viewer.load(doc);
+    releaseOldEngines();   // 이전 문서는 방금 닫혔다 — 그 문서가 쓰던 엔진 메모리를 돌려준다
+    docTitle = name || '문서';
+    $('spa_title').textContent = docTitle;
+    $('spa_pages').textContent = `${viewer.pageCount}쪽`;
+    $('spa_pages').hidden = false;
+    document.title = `${docTitle} - HWP 간편 뷰어`;
+    setEnabled(true);
+    updateZoom();
+    hideBusy();
+    status(`${viewer.pageCount}쪽`);
+  } catch (err) {
+    console.error(err);
+    if (seq !== openSeq) {
+      return;
+    }
+    hideBusy();
+    status(openErrorMessage(stage, err), 6000);
+  }
+}
+
+const openBytes = (bytes, name) => openFrom(async () => bytes, name);
+const openFile = (file) => openFrom(async () => new Uint8Array(await file.arrayBuffer()), file.name);
+
+$('btn_open').addEventListener('click', () => $('upd_file').click());
+$('upd_file').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (file) {
+    await openFile(file);
+  }
+});
+
+// 끌어다 놓기(데스크톱)
+$('sec_viewport').addEventListener('dragover', (e) => e.preventDefault());
+$('sec_viewport').addEventListener('drop', async (e) => {
+  e.preventDefault();
+  const file = e.dataTransfer?.files?.[0];
+  if (file) {
+    await openFile(file);
+  }
+});
+
+// ---------- 확대·축소 ----------
+function updateZoom() {
+  $('spa_zoom').textContent = `${Math.round(viewer.scale * 100)}%`;
+}
+function zoomBy(f) {
+  viewer.setScale(viewer.scale * f);
+  updateZoom();
+}
+$('btn_zoomIn').addEventListener('click', () => zoomBy(1.2));
+$('btn_zoomOut').addEventListener('click', () => zoomBy(1 / 1.2));
+$('sec_viewport').addEventListener('wheel', (e) => {
+  if (e.ctrlKey && viewer.pageCount) {
+    e.preventDefault();
+    zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1);
+  }
+}, { passive: false });
+
+// 두 손가락 확대(모바일).
+// 손가락을 움직이는 동안에는 쪽 묶음 전체를 transform 으로만 늘려 손가락을 그대로 따라가게 하고(다시 배치하지 않아 가볍다),
+// 손을 뗄 때 한 번만 실제 배율로 다시 배치한다. 손가락 사이에 있던 문서 위치는 그 자리에 그대로 둔다.
+let pinch = null;
+const pagesBox = $('sec_pages');
+const mid = (t) => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+const clampScale = (s) => Math.min(Viewer.MAX_SCALE, Math.max(Viewer.MIN_SCALE, s));
+
+$('sec_viewport').addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2 && viewer.pageCount && !pinch) {
+    const m = mid(e.touches);
+    const box = pagesBox.getBoundingClientRect();
+    // 손가락 사이에 있는 쪽과 그 안의 위치(비율) — 손을 뗀 뒤 같은 곳을 다시 맞추는 기준
+    const pageEl = document.elementFromPoint(m.x, m.y)?.closest('.page') ?? null;
+    const pr = pageEl?.getBoundingClientRect();
+    pinch = {
+      d: dist(e.touches) || 1,
+      s: viewer.scale,
+      next: viewer.scale,
+      start: m,
+      last: m,
+      origin: { x: m.x - box.left, y: m.y - box.top },
+      pageEl,
+      fx: pr ? (m.x - pr.left) / pr.width : 0,
+      fy: pr ? (m.y - pr.top) / pr.height : 0,
+      frame: 0,
+    };
+    pagesBox.style.transformOrigin = `${pinch.origin.x}px ${pinch.origin.y}px`;
+    pagesBox.style.willChange = 'transform';
+  }
+}, { passive: true });
+
+$('sec_viewport').addEventListener('touchmove', (e) => {
+  if (pinch && e.touches.length === 2) {
+    e.preventDefault();
+    pinch.next = clampScale(pinch.s * (dist(e.touches) / pinch.d));
+    pinch.last = mid(e.touches);
+    if (!pinch.frame) {
+      pinch.frame = requestAnimationFrame(() => {
+        if (!pinch) {
+          return;
+        }
+        pinch.frame = 0;
+        const dx = pinch.last.x - pinch.start.x;
+        const dy = pinch.last.y - pinch.start.y;
+        pagesBox.style.transform = `translate(${dx}px, ${dy}px) scale(${pinch.next / pinch.s})`;
+        $('spa_zoom').textContent = `${Math.round(pinch.next * 100)}%`;
+      });
+    }
+  }
+}, { passive: false });
+
+function endPinch(e) {
+  if (!pinch || e.touches.length >= 2) {
+    return;
+  }
+  const p = pinch;
+  pinch = null;
+  cancelAnimationFrame(p.frame);
+  pagesBox.style.transform = '';
+  pagesBox.style.transformOrigin = '';
+  pagesBox.style.willChange = '';
+  if (p.next !== p.s) {
+    viewer.setScale(p.next);
+    updateZoom();
+    // 손가락 사이에 있던 문서 위치를 마지막 손가락 자리에 다시 맞춘다
+    if (p.pageEl?.isConnected) {
+      const vp = $('sec_viewport');
+      const pr = p.pageEl.getBoundingClientRect();
+      vp.scrollLeft += pr.left + p.fx * pr.width - p.last.x;
+      vp.scrollTop += pr.top + p.fy * pr.height - p.last.y;
+    }
+  }
+}
+$('sec_viewport').addEventListener('touchend', endPinch);
+$('sec_viewport').addEventListener('touchcancel', endPinch);
+function dist(t) {
+  return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+}
+
+// ---------- 검색 ----------
+function openSearch() {
+  if (!viewer.pageCount) {
+    return;
+  }
+  $('sec_searchBar').hidden = false;
+  $('sbx_keyword').focus();
+  $('sbx_keyword').select();
+}
+function closeSearch() {
+  $('sec_searchBar').hidden = true;
+  hits = [];
+  current = -1;
+  viewer.setHits([], -1);
+  $('spa_searchCount').textContent = '';
+}
+
+let searchSeq = 0;
+async function runSearch() {
+  const q = $('sbx_keyword').value;
+  const seq = ++searchSeq;
+  const found = await search.find(q, (done, total) => {
+    $('spa_searchCount').textContent = `색인 ${Math.round((done / total) * 100)}%`;
+  });
+  if (seq !== searchSeq) {
+    return;   // 더 새 검색이 시작됐다
+  }
+  hits = found;
+  current = hits.length ? 0 : -1;
+  showCurrent();
+}
+function move(step) {
+  if (!hits.length) {
+    return;
+  }
+  current = (current + step + hits.length) % hits.length;
+  showCurrent();
+}
+function showCurrent() {
+  $('spa_searchCount').textContent = hits.length ? `${current + 1}/${hits.length}` : ($('sbx_keyword').value.trim() ? '0건' : '');
+  viewer.setHits(hits, current);
+  if (current >= 0) {
+    viewer.scrollToHit(current);
+  }
+}
+
+let typingTimer = 0;
+$('sbx_keyword').addEventListener('input', () => {
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(runSearch, 250);
+});
+$('sbx_keyword').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    move(e.shiftKey ? -1 : 1);
+  } else if (e.key === 'Escape') {
+    closeSearch();
+  }
+});
+$('btn_search').addEventListener('click', openSearch);
+$('btn_next').addEventListener('click', () => move(1));
+$('btn_prev').addEventListener('click', () => move(-1));
+$('btn_closeSearch').addEventListener('click', closeSearch);
+
+// ---------- 인쇄 / PDF ----------
+let printing = false;
+async function doPrint() {
+  if (!viewer.pageCount || printing) {
+    return;
+  }
+  printing = true;
+  try {
+    status('인쇄 준비 중…', 0);
+    await preparePrint(viewer, $('sec_print'), (i, n) => status(`인쇄 준비 중… ${i}/${n}`, 0));
+    status('');
+    const first = viewer.pages[0].info;
+    host.print(docTitle, { w: first.width * 25.4 / 96, h: first.height * 25.4 / 96 });
+  } catch (err) {
+    console.error(err);
+    status('인쇄를 준비하지 못했습니다.', 4000);
+  } finally {
+    printing = false;
+  }
+}
+$('btn_print').addEventListener('click', doPrint);
+window.addEventListener('afterprint', () => {
+  if (!host.clearsPrintItself) {
+    clearPrint($('sec_print'));
+  }
+});
+
+// ---------- 더보기 메뉴 ----------
+function setMenu(open) {
+  $('sec_menu').hidden = !open;
+  $('btn_more').setAttribute('aria-expanded', String(open));
+}
+$('btn_more').addEventListener('click', () => setMenu($('sec_menu').hidden));
+$('sec_menu').addEventListener('click', () => setMenu(false));   // 항목을 고르면 닫는다
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('#sec_menu, #btn_more')) {
+    setMenu(false);
+  }
+});
+
+// ---------- 앱 정보 ----------
+$('btn_about').addEventListener('click', () => showAbout(host.kind, engineVersion, host.buildDate));
+$('btn_aboutClose').addEventListener('click', () => $('dlg_about').close());
+
+// ---------- 단축키 ----------
+document.addEventListener('keydown', (e) => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'f') {
+    e.preventDefault();
+    openSearch();
+  } else if (mod && e.key.toLowerCase() === 'o') {
+    e.preventDefault();
+    $('upd_file').click();
+  } else if (mod && e.key.toLowerCase() === 'p') {
+    e.preventDefault();
+    doPrint();
+  } else if (e.key === 'Escape' && !$('sec_menu').hidden) {
+    setMenu(false);
+  } else if (e.key === 'F3') {
+    e.preventDefault();
+    move(e.shiftKey ? -1 : 1);
+  }
+});
+
+// ---------- 셸 진입점 ----------
+// 셸이 "다른 앱에서 열기"로 받은 문서를 넘길 때 쓴다. url 은 앱 내부(같은 출처) 주소만 받는다.
+window.hwpViewer = {
+  async openUrl(url, name) {
+    const u = new URL(url, location.href);
+    if (u.origin !== location.origin) {
+      status('허용되지 않은 위치의 문서입니다.', 4000);
+      return;
+    }
+    await openFrom(async () => {
+      const res = await fetch(u);
+      if (!res.ok) {
+        throw new Error(`문서 읽기 실패 (${res.status})`);
+      }
+      return new Uint8Array(await res.arrayBuffer());
+    }, name);
+  },
+  openBytes,
+  /** 셸이 화면을 다시 띄운 뒤 그 까닭을 알릴 때 쓴다(Android : 메모리 부족으로 화면 엔진이 꺼졌을 때). */
+  notice(kind) {
+    if (kind === 'memory') {
+      status(MSG_MEMORY_CLOSED, 10000);
+    }
+  },
+  afterPrint() {
+    clearPrint($('sec_print'));
+  },
+};
+
+// 엔진을 미리 올려 첫 문서 열기를 빠르게 하고, 셸이 실행 시 넘긴 문서가 있으면 연다.
+initEngine()
+  .catch((err) => {
+    console.error(err);
+    status('뷰어 엔진을 불러오지 못했습니다.', 0);
+    throw err;
+  })
+  .then(async () => {
+    const launched = await host.takeLaunchDocument?.().catch((err) => {
+      console.error(err);
+      status('실행할 때 받은 문서를 읽지 못했습니다.', 5000);
+      return null;
+    });
+    if (launched) {
+      await openBytes(launched.bytes, launched.name);
+    }
+  })
+  .catch(() => {});

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <!-- 외부 통신 원천 차단 : 같은 출처(앱 내부 자산)만 허용. WASM 컴파일만 예외로 연다.
+       ipc: / ipc.localhost 는 Windows 셸(Tauri)의 프로세스 내부 통로이며 네트워크가 아니다. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';
+                 img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none';
+                 base-uri 'none'; form-action 'none'; frame-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HWP 간편 뷰어</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/viewer.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header id="hea_toolbar" class="toolbar">
+    <button id="btn_open" type="button" class="icon-button accent" title="문서 열기" aria-label="문서 열기">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18V6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v2"/><path d="M3 18l2.4-7a1 1 0 0 1 .95-.7H21l-2.6 7.7H3z"/></svg>
+    </button>
+    <div class="title-box">
+      <span id="spa_title" class="title">HWP 간편 뷰어</span>
+      <span id="spa_pages" class="subtitle" hidden></span>
+    </div>
+    <button id="btn_zoomOut" type="button" class="icon-button" title="축소" aria-label="축소" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+    </button>
+    <span id="spa_zoom" class="zoom">100%</span>
+    <button id="btn_zoomIn" type="button" class="icon-button" title="확대" aria-label="확대" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg>
+    </button>
+    <button id="btn_search" type="button" class="icon-button" title="문서 내 검색" aria-label="문서 내 검색" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    </button>
+    <button id="btn_more" type="button" class="icon-button" title="더보기" aria-label="더보기" aria-haspopup="menu" aria-expanded="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="dots"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg>
+    </button>
+    <input id="upd_file" type="file" accept=".hwp,.hwpx,application/x-hwp,application/haansofthwp,application/vnd.hancom.hwp,application/vnd.hancom.hwpx,application/octet-stream" hidden>
+  </header>
+
+  <!-- 더보기 메뉴 : 자주 쓰지 않는 기능을 모은다 -->
+  <div id="sec_menu" class="menu" role="menu" hidden>
+    <button id="btn_print" type="button" role="menuitem" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8V4h10v4"/><rect x="3.5" y="8" width="17" height="8.5" rx="1.5"/><path d="M7 14h10v6H7z"/></svg>
+      인쇄 · PDF 저장
+    </button>
+    <button id="btn_about" type="button" role="menuitem">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/></svg>
+      앱 정보
+    </button>
+  </div>
+
+  <div id="sec_searchBar" class="searchbar" hidden>
+    <input id="sbx_keyword" type="search" placeholder="찾을 내용" autocomplete="off" enterkeyhint="search">
+    <span id="spa_searchCount" class="count"></span>
+    <button id="btn_prev" type="button" title="이전 결과">▲</button>
+    <button id="btn_next" type="button" title="다음 결과">▼</button>
+    <button id="btn_closeSearch" type="button" title="검색 닫기">✕</button>
+  </div>
+
+  <!-- 문서 열기 진행 막대(불확정). 엔진이 진행률을 알려 주지 않아 흐르는 막대만 보여 준다. -->
+  <div id="sec_progress" class="progress" role="progressbar" aria-label="문서를 여는 중" hidden>
+    <div class="progress-track"><div class="progress-bar"></div></div>
+  </div>
+
+  <main id="sec_viewport" class="viewport">
+    <div id="sec_empty" class="empty">
+      <p>HWP·HWPX 문서를 열어 주세요.</p>
+    </div>
+    <div id="sec_opening" class="empty" hidden>
+      <p id="spa_opening"></p>
+    </div>
+    <div id="sec_pages" class="pages"></div>
+  </main>
+
+  <div id="sec_status" class="status" hidden></div>
+
+  <dialog id="dlg_password" class="dialog">
+    <form id="frm_password">
+      <h2>암호가 걸린 문서</h2>
+      <p id="spa_passwordMsg">문서를 열 암호를 입력해 주세요.</p>
+      <input id="sct_password" type="password" autocomplete="off" enterkeyhint="done">
+      <div class="dialog-buttons">
+        <button id="btn_passwordCancel" type="button">취소</button>
+        <button id="btn_passwordOk" type="submit">열기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 앱 정보 : 아이콘·이름·버전을 가운데에 두고 아래에 "항목 — 값" 줄을 놓는다 -->
+  <dialog id="dlg_about" class="dialog dialog-about">
+    <img class="about-icon" src="img/app-icon.svg" alt="" width="88" height="88">
+    <h2>HWP 간편 뷰어</h2>
+    <p id="spa_version" class="about-version"></p>
+    <hr>
+    <dl class="about-lines">
+      <dt>문서 엔진</dt><dd id="spa_engine"></dd>
+      <dt>지원 형식</dt><dd>HWP · HWPX</dd>
+    </dl>
+    <h3>오픈소스 고지</h3>
+    <div id="sec_licenses" class="licenses"></div>
+    <div class="dialog-buttons">
+      <button id="btn_aboutClose" type="button" class="text-button">확인</button>
+    </div>
+  </dialog>
+  <div id="sec_print" class="print-root"></div>
+</body>
+</html>

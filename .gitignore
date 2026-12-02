@@ -1,0 +1,29 @@
+# 빌드 산출물
+build/
+.gradle/
+node_modules/
+target/
+gen/
+*.apk
+*.aab
+
+# PC 별 설정·비밀
+local.properties
+*.jks
+*.keystore
+*keystore.properties
+.env
+
+# 시험 출력(실제 문서를 그린 결과가 들어간다) — 절대 올리지 않는다
+spike/out/
+
+# 작업 메모(공개 대상 아님)
+CLAUDE.md
+.claude/
+
+# 편집기
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

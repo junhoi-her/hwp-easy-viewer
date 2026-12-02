@@ -1,0 +1,358 @@
+:root {
+  --bar-h: 48px;
+  --bg: #e9ebee;
+  --bar: #ffffff;
+  --line: #d0d4da;
+  --accent: #2f6fd6;
+  --hit: rgba(255, 200, 0, 0.45);
+  --hit-current: rgba(255, 110, 0, 0.55);
+}
+
+* { box-sizing: border-box; }
+
+/* display 를 지정한 요소에도 hidden 속성이 이기게 한다 */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, "Malgun Gothic", "Noto Sans KR", sans-serif;
+  background: var(--bg);
+  color: #222;
+}
+
+body { display: flex; flex-direction: column; }
+
+.toolbar, .searchbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  padding-top: max(6px, env(safe-area-inset-top));
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.searchbar button {
+  min-width: 40px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* 상단 바 — 아이콘 버튼(48px 터치 영역) + 제목·쪽수 두 줄 */
+.toolbar {
+  gap: 0;
+  min-height: 56px;
+  padding: 4px;
+  padding-top: max(4px, env(safe-area-inset-top));
+}
+.icon-button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 24px;
+  background: none;
+  color: #3c4043;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.icon-button.accent { color: var(--accent); }
+.icon-button:active, .icon-button[aria-expanded="true"] { background: #eef1f5; }
+.icon-button:disabled { opacity: 0.38; }
+.icon-button svg, .menu svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-button svg.dots { fill: currentColor; stroke: none; }
+
+.toolbar .title-box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 4px;
+}
+.toolbar .title, .toolbar .subtitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.toolbar .title { font-size: 16px; font-weight: 500; line-height: 22px; }
+.toolbar .subtitle { font-size: 12px; line-height: 16px; color: #5f6368; }
+.toolbar .zoom { min-width: 48px; text-align: center; font-size: 13px; }
+
+/* 좁은 화면 : 확대·축소는 두 손가락으로 하므로 버튼을 숨기고 제목에 자리를 준다 */
+@media (max-width: 600px) {
+  #btn_zoomOut, #btn_zoomIn, .toolbar .zoom { display: none; }
+}
+
+/* 더보기 메뉴 — 상단 바 오른쪽 아래에 뜬다 */
+.menu {
+  position: fixed;
+  top: calc(max(4px, env(safe-area-inset-top)) + 48px);
+  right: 8px;
+  z-index: 10;
+  min-width: 200px;
+  padding: 8px 0;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+}
+.menu button {
+  height: 48px;
+  padding: 0 16px;
+  border: none;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: inherit;
+  font-size: 15px;
+  color: #1f2328;
+  text-align: left;
+  white-space: nowrap;
+}
+.menu button:active { background: #eef1f5; }
+.menu button:disabled { opacity: 0.38; }
+.menu svg { width: 22px; height: 22px; color: #3c4043; flex: none; }
+
+.searchbar input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 15px;
+}
+.searchbar .count { font-size: 13px; color: #555; min-width: 56px; text-align: center; }
+
+/* 문서 열기 진행 막대 — 높이 0 인 줄에 띄워 화면 배치를 밀지 않는다.
+   transform 만 움직여 컴포지터에서 돌게 한다(파싱이 메인 스레드를 잡아도 멈추지 않는다). */
+.progress {
+  position: relative;
+  flex: none;
+  height: 0;
+  z-index: 2;
+}
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  overflow: hidden;
+  background: rgba(47, 111, 214, 0.18);
+}
+.progress-bar {
+  width: 40%;
+  height: 100%;
+  background: var(--accent);
+  will-change: transform;
+  animation: progress-slide 1.2s linear infinite;
+}
+@keyframes progress-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+.viewport {
+  flex: 1;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #555;
+  text-align: center;
+  padding: 24px;
+}
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  width: max-content;
+  min-width: 100%;
+}
+
+/* 페이지 상자 — 크기는 JS 가 문서 단위(px) × 배율로 지정한다 */
+.page {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  flex: none;
+}
+.page > .page-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.page svg { display: block; }
+.page .loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  font-size: 13px;
+}
+
+/* 텍스트 레이어 — 투명 글자로 선택·복사만 담당한다 */
+.text-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 1;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.text-layer span {
+  position: absolute;
+  white-space: pre;
+  color: transparent;
+  transform-origin: 0 0;
+  cursor: text;
+}
+.text-layer span::selection { background: rgba(47, 111, 214, 0.35); color: transparent; }
+
+.hit-layer { position: absolute; left: 0; top: 0; pointer-events: none; }
+.hit-layer div { position: absolute; background: var(--hit); border-radius: 2px; }
+.hit-layer div.current { background: var(--hit-current); }
+
+.status {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  background: rgba(30, 30, 30, 0.85);
+  color: #fff;
+  border-radius: 16px;
+  font-size: 13px;
+  max-width: 90vw;
+}
+
+.dialog {
+  border: none;
+  border-radius: 12px;
+  padding: 20px;
+  width: min(360px, 90vw);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+.dialog-wide { width: min(640px, 94vw); max-height: 86vh; }
+.dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+.dialog h2 { margin: 0 0 8px; font-size: 18px; }
+.dialog h3 { margin: 16px 0 8px; font-size: 15px; }
+.dialog p { font-size: 14px; line-height: 1.5; color: #444; }
+.dialog input[type=password] {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 16px;
+}
+.dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.dialog-buttons button {
+  min-width: 72px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+}
+.dialog-buttons button[type=submit] { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* 앱 정보 창 — 둥근 판 가운데에 아이콘·이름·버전, 아래에 항목 줄, 오른쪽 아래 글자 버튼 */
+.dialog-about {
+  width: min(360px, 90vw);
+  max-height: 86vh;
+  padding: 24px;
+  border-radius: 28px;
+  text-align: center;
+}
+.dialog-about .about-icon {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto;
+  border-radius: 22px;
+}
+.dialog-about h2 { margin: 16px 0 2px; font-size: 24px; font-weight: 400; }
+.dialog-about .about-version { margin: 0; color: #5f6368; }
+.dialog-about hr { margin: 16px 0; border: none; border-top: 1px solid var(--line); }
+.dialog-about h3 { margin: 16px 0 4px; font-size: 14px; font-weight: 400; color: #5f6368; text-align: left; }
+.about-lines {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 6px 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+}
+.about-lines dt { color: #5f6368; }
+.about-lines dd { margin: 0; }
+.dialog-about .licenses { text-align: left; }
+.dialog-about .licenses details:first-child { border-top: none; }
+.dialog-buttons .text-button {
+  min-width: 64px;
+  border: none;
+  border-radius: 19px;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+.dialog-buttons .text-button:active { background: rgba(47, 111, 214, 0.12); }
+
+.licenses details { border-top: 1px solid var(--line); padding: 6px 0; }
+.licenses summary { cursor: pointer; font-size: 14px; }
+.licenses pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  max-height: 40vh;
+  overflow: auto;
+  background: #f5f6f8;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.print-root { display: none; }
+
+@media print {
+  html, body { background: #fff; height: auto; display: block; }
+  .toolbar, .menu, .searchbar, .progress, .viewport, .status, .dialog { display: none !important; }
+  .print-root { display: block; }
+  .print-root .print-page { break-after: page; page-break-after: always; overflow: hidden; }
+  .print-root .print-page:last-child { break-after: auto; page-break-after: auto; }
+  .print-root svg { display: block; width: 100%; height: 100%; }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "HWP 간편 뷰어",
+  "mainBinaryName": "HwpEasyViewer",
+  "version": "0.1.0",
+  "identifier": "dev.hwpeasy.viewer",
+  "build": {
+    "frontendDist": "../../web"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      { "ext": ["hwp"], "name": "HWP 문서", "description": "HWP 문서", "role": "Viewer", "mimeType": "application/x-hwp" },
+      { "ext": ["hwpx"], "name": "HWPX 문서", "description": "HWPX 문서", "role": "Viewer", "mimeType": "application/vnd.hancom.hwpx" }
+    ],
+    "windows": {
+      "webviewInstallMode": { "type": "skip" },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Korean"],
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}

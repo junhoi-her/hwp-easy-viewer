@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HWP 간편 뷰어</string>
+    <string name="open_failed">문서를 열지 못했습니다.</string>
+    <string name="not_hwp">HWP·HWPX 문서만 열 수 있습니다.</string>
+</resources>
