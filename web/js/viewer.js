@@ -283,6 +283,14 @@ export class Viewer {
     return best;
   }
 
+  /** 그 쪽(0부터)의 맨 위가 화면 위쪽에 오게 한다. */
+  scrollToPage(p) {
+    const pg = this.pages[Math.min(this.pages.length - 1, Math.max(0, p))];
+    if (pg) {
+      this.viewport.scrollTo({ top: Math.max(0, pg.el.offsetTop - 8) });
+    }
+  }
+
   /** 인쇄용으로 고른 쪽(0부터, 차례대로)의 SVG 를 만든다(화면 가상화와 별개). */
   *printPages(indices) {
     for (const p of indices) {

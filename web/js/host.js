@@ -2,6 +2,24 @@
 // 파일 선택은 모든 셸에서 <input type=file> 을 쓴다
 // (Android 는 WebChromeClient.onShowFileChooser → SAF, Windows 는 WebView2 기본 파일 대화상자).
 
+// 테마 기억·시스템 밝기 — 브라우저·Windows 셸 공통(Android 는 셸이 맡는다)
+const webTheme = {
+  loadTheme() {
+    try {
+      return localStorage.getItem('theme') ?? 'system';
+    } catch {
+      return 'system';
+    }
+  },
+  saveTheme(name) {
+    try {
+      localStorage.setItem('theme', name);
+    } catch { /* 저장소를 못 쓰면 이번 실행 동안만 적용된다 */ }
+  },
+  systemDark: () => matchMedia('(prefers-color-scheme: dark)').matches,
+  watchSystemDark: (fn) => matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fn),
+};
+
 function detect() {
   // Android : MainActivity 가 addJavascriptInterface(…, "HwpAndroid") 로 넣는다.
   if (window.HwpAndroid) {
@@ -20,11 +38,18 @@ function detect() {
       print: (title, sizeMm) => window.HwpAndroid.print(title, sizeMm?.w ?? 0, sizeMm?.h ?? 0),
       // Android 인쇄는 비동기로 WebView 를 그리므로 끝을 셸이 알려 준다(hwpViewer.afterPrint).
       clearsPrintItself: true,
+      // 테마는 앱 설정에 기억한다(WebView 저장소는 꺼 두었다). 시스템 밝기가 바뀌면 셸이 hwpViewer.systemThemeChanged() 를 부른다.
+      loadTheme: () => window.HwpShell?.theme() ?? 'system',
+      saveTheme: (name) => window.HwpShell?.setTheme(name),
+      systemDark: () => window.HwpShell?.systemDark() ?? false,
+      // 시스템 표시줄 자리의 바탕색과 아이콘 밝기를 화면에 맞춘다
+      applyBars: (dark, color) => window.HwpShell?.applyBars(dark, color),
     };
   }
   if (window.__TAURI_INTERNALS__) {
     const invoke = (cmd) => window.__TAURI_INTERNALS__.invoke(cmd);
     return {
+      ...webTheme,
       kind: 'desktop',
       print: () => window.print(),
       clearsPrintItself: false,
@@ -39,7 +64,7 @@ function detect() {
       },
     };
   }
-  return { kind: 'browser', print: () => window.print(), clearsPrintItself: false };
+  return { ...webTheme, kind: 'browser', print: () => window.print(), clearsPrintItself: false };
 }
 
 export const host = detect();

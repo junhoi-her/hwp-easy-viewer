@@ -16,8 +16,10 @@
 </head>
 <body>
   <header id="hea_toolbar" class="toolbar">
-    <button id="btn_open" type="button" class="icon-button accent" title="문서 열기" aria-label="문서 열기">
+    <!-- 문서 열기 : 색을 채워 버튼으로 보이게 한다. 문서가 없을 때는 "열기" 글자도 함께 보인다 -->
+    <button id="btn_open" type="button" class="open-button" title="문서 열기" aria-label="문서 열기">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18V6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v2"/><path d="M3 18l2.4-7a1 1 0 0 1 .95-.7H21l-2.6 7.7H3z"/></svg>
+      <span>열기</span>
     </button>
     <div class="title-box">
       <span id="spa_title" class="title">HWP 간편 뷰어</span>
@@ -45,6 +47,14 @@
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8V4h10v4"/><rect x="3.5" y="8" width="17" height="8.5" rx="1.5"/><path d="M7 14h10v6H7z"/></svg>
       인쇄 · PDF 저장
     </button>
+    <button id="btn_theme" type="button" role="menuitem">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg>
+      화면 테마
+    </button>
+    <button id="btn_licenses" type="button" role="menuitem">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.500a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.500V8h4"/><path d="M9.500 12.500h5M9.500 16h5"/></svg>
+      오픈소스 라이선스
+    </button>
     <button id="btn_about" type="button" role="menuitem">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/></svg>
       앱 정보
@@ -67,6 +77,10 @@
   <main id="sec_viewport" class="viewport">
     <div id="sec_empty" class="empty">
       <p>HWP·HWPX 문서를 열어 주세요.</p>
+      <button id="btn_openEmpty" type="button" class="big-button">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18V6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v2"/><path d="M3 18l2.4-7a1 1 0 0 1 .95-.7H21l-2.6 7.7H3z"/></svg>
+        문서 열기
+      </button>
     </div>
     <div id="sec_opening" class="empty" hidden>
       <p id="spa_opening"></p>
@@ -74,7 +88,33 @@
     <div id="sec_pages" class="pages"></div>
   </main>
 
+  <!-- 쪽 표시 : "3 / 184". 누르면 쪽 번호로 이동 -->
+  <button id="btn_pageNow" type="button" class="page-pill" title="쪽 이동" hidden></button>
+
   <div id="sec_status" class="status" hidden></div>
+
+  <dialog id="dlg_goto" class="dialog">
+    <form id="frm_goto" novalidate>
+      <h2>쪽 이동</h2>
+      <p id="spa_gotoMsg"></p>
+      <input id="num_goto" type="number" inputmode="numeric" min="1" step="1" autocomplete="off" enterkeyhint="go" aria-label="이동할 쪽">
+      <div class="dialog-buttons">
+        <button id="btn_gotoCancel" type="button">취소</button>
+        <button id="btn_gotoOk" type="submit">이동</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg_theme" class="dialog">
+    <h2>화면 테마</h2>
+    <label class="choice"><input type="radio" name="theme" value="system"><span>시스템 설정에 맞춤</span></label>
+    <label class="choice"><input type="radio" name="theme" value="light"><span>밝게</span></label>
+    <label class="choice"><input type="radio" name="theme" value="sepia"><span>미색</span></label>
+    <label class="choice"><input type="radio" name="theme" value="dark"><span>어둡게</span></label>
+    <div class="dialog-buttons">
+      <button id="btn_themeClose" type="button" class="text-button">확인</button>
+    </div>
+  </dialog>
 
   <dialog id="dlg_password" class="dialog">
     <form id="frm_password">
@@ -114,10 +154,17 @@
       <dt>문서 엔진</dt><dd id="spa_engine"></dd>
       <dt>지원 형식</dt><dd>HWP · HWPX</dd>
     </dl>
-    <h3>오픈소스 고지</h3>
-    <div id="sec_licenses" class="licenses"></div>
     <div class="dialog-buttons">
       <button id="btn_aboutClose" type="button" class="text-button">확인</button>
+    </div>
+  </dialog>
+  <!-- 오픈소스 라이선스 고지 : 갈래별 목록(이름·버전·라이선스), 항목을 누르면 고지 원문을 펼친다 -->
+  <dialog id="dlg_licenses" class="dialog dialog-wide dialog-licenses">
+    <h2>오픈소스 라이선스 고지</h2>
+    <p>본 애플리케이션은 아래의 오픈소스 소프트웨어를 포함하고 있습니다.</p>
+    <div id="sec_licenses" class="licenses"></div>
+    <div class="dialog-buttons">
+      <button id="btn_licensesClose" type="button" class="text-button">확인</button>
     </div>
   </dialog>
   <div id="sec_print" class="print-root"></div>

@@ -58,6 +58,8 @@
                 <data android:mimeType="application/vnd.hancom.hwp" />
                 <data android:mimeType="application/vnd.hancom.hwpx" />
                 <data android:mimeType="application/hwp+zip" />
+                <!-- 메신저·메일은 HWP 를 MIME 없이(octet-stream) 공유하는 일이 많다 — 확장자는 앱에서 다시 확인한다. -->
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
     </application>

@@ -3,10 +3,13 @@ package dev.hwpeasy.viewer
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.res.Configuration
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.view.ViewGroup
+import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -21,6 +24,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewAssetLoader
@@ -152,6 +156,59 @@ class MainActivity : ComponentActivity() {
         }
 
         view.addJavascriptInterface(PrintBridge(this, view), "HwpAndroid")
+        view.addJavascriptInterface(ShellBridge(), "HwpShell")
+    }
+
+    /**
+     * JS ↔ 셸 : 화면 테마. WebView 저장소를 꺼 두었으므로 고른 테마는 앱 설정에 기억한다(문서 정보는 저장하지 않는다).
+     * 시스템 표시줄 자리의 바탕색·아이콘 밝기도 화면에 맞춘다.
+     */
+    private inner class ShellBridge {
+        private val prefs get() = getSharedPreferences("settings", MODE_PRIVATE)
+
+        @JavascriptInterface
+        fun theme(): String = prefs.getString("theme", "system") ?: "system"
+
+        @JavascriptInterface
+        fun setTheme(name: String) {
+            if (name in setOf("system", "light", "sepia", "dark")) {
+                prefs.edit().putString("theme", name).apply()
+            }
+        }
+
+        @JavascriptInterface
+        fun systemDark(): Boolean = isSystemDark(resources.configuration)
+
+        @JavascriptInterface
+        fun applyBars(dark: Boolean, color: String) {
+            if (!color.matches(Regex("#[0-9a-fA-F]{6}"))) {
+                return
+            }
+            val argb = Color.parseColor(color)
+            runOnUiThread {
+                root.setBackgroundColor(argb)
+                @Suppress("DEPRECATION")
+                run {
+                    window.statusBarColor = argb
+                    window.navigationBarColor = argb
+                }
+                WindowCompat.getInsetsController(window, root).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+        }
+    }
+
+    private fun isSystemDark(config: Configuration) =
+        config.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    /** 시스템의 밝게·어둡게가 바뀌면(화면을 다시 만들지 않으므로) 웹 화면에 알린다. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (pageReady) {
+            webView.evaluateJavascript("window.hwpViewer && hwpViewer.systemThemeChanged()", null)
+        }
     }
 
     /** 꺼진 WebView 는 다시 쓸 수 없다 — 버리고 새로 만든다. 열려 있던 문서는 닫힌다. */

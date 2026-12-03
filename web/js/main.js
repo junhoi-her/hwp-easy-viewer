@@ -3,11 +3,14 @@ import {
   initEngine, isEngineReady, openDocument, openDocumentWithPassword, isPasswordRequired, isWrongPassword, engineVersion,
   releaseOldEngines,
 } from './engine.js';
-import { showAbout } from './about.js';
+import { showAbout, showLicenses } from './about.js';
 import { Viewer } from './viewer.js';
 import { DocumentSearch } from './search.js';
 import { preparePrint, clearPrint, parsePageRange } from './print.js';
 import { host } from './host.js';
+import { initTheme, setTheme, currentTheme, refreshTheme } from './theme.js';
+
+initTheme();
 
 const $ = (id) => document.getElementById(id);
 
@@ -76,6 +79,10 @@ function nextPaint() {
 }
 
 function setEnabled(on) {
+  if (!on) {
+    setImmersive(false);
+  }
+  document.body.classList.toggle('has-doc', on);   // 문서가 열리면 열기 버튼의 글자를 숨긴다
   for (const id of ['btn_zoomOut', 'btn_zoomIn', 'btn_search', 'btn_print']) {
     $(id).disabled = !on;
   }
@@ -203,7 +210,9 @@ async function openFrom(read, name) {
     $('spa_pages').hidden = false;
     document.title = `${docTitle} - HWP 간편 뷰어`;
     setEnabled(true);
+    setImmersive(false);
     updateZoom();
+    updatePageNow();
     hideBusy();
     status(`${viewer.pageCount}쪽`);
   } catch (err) {
@@ -220,6 +229,7 @@ const openBytes = (bytes, name) => openFrom(async () => bytes, name);
 const openFile = (file) => openFrom(async () => new Uint8Array(await file.arrayBuffer()), file.name);
 
 $('btn_open').addEventListener('click', () => $('upd_file').click());
+$('btn_openEmpty').addEventListener('click', () => $('upd_file').click());
 $('upd_file').addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   e.target.value = '';
@@ -245,6 +255,7 @@ function updateZoom() {
 function zoomBy(f) {
   viewer.setScale(viewer.scale * f);
   updateZoom();
+  updatePageNow();
 }
 $('btn_zoomIn').addEventListener('click', () => zoomBy(1.2));
 $('btn_zoomOut').addEventListener('click', () => zoomBy(1 / 1.2));
@@ -335,11 +346,94 @@ function dist(t) {
   return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
 }
 
+// ---------- 쪽 표시 · 쪽 이동 ----------
+let pageNowFrame = 0;
+let pageNowTimer = 0;
+function updatePageNow() {
+  const pill = $('btn_pageNow');
+  pill.hidden = !viewer.pageCount;
+  if (viewer.pageCount) {
+    pill.textContent = `${viewer.currentPage() + 1} / ${viewer.pageCount}`;
+  }
+  // 몰입형에서는 넘기는 동안에만 잠깐 보인다
+  pill.classList.remove('faded');
+  clearTimeout(pageNowTimer);
+  if (document.body.classList.contains('immersive')) {
+    pageNowTimer = setTimeout(() => pill.classList.add('faded'), 1500);
+  }
+}
+$('sec_viewport').addEventListener('scroll', () => {
+  if (!pageNowFrame) {
+    pageNowFrame = requestAnimationFrame(() => {
+      pageNowFrame = 0;
+      updatePageNow();
+    });
+  }
+}, { passive: true });
+
+function askGoto() {
+  if (!viewer.pageCount) {
+    return;
+  }
+  const dlg = $('dlg_goto');
+  const input = $('num_goto');
+  const total = viewer.pageCount;
+  const hint = `1 ~ ${total} 사이의 쪽 번호를 적어 주세요.`;
+  $('spa_gotoMsg').textContent = hint;
+  input.max = String(total);
+  input.value = String(viewer.currentPage() + 1);
+  const done = () => {
+    $('frm_goto').onsubmit = null;
+    $('btn_gotoCancel').onclick = null;
+    dlg.close();
+  };
+  $('frm_goto').onsubmit = (e) => {
+    e.preventDefault();
+    const n = Number(input.value);
+    if (!Number.isInteger(n) || n < 1 || n > total) {
+      $('spa_gotoMsg').textContent = `이 문서는 1쪽부터 ${total}쪽까지 있습니다.`;
+      input.select();
+      return;
+    }
+    done();
+    viewer.scrollToPage(n - 1);
+    updatePageNow();
+  };
+  $('btn_gotoCancel').onclick = done;
+  dlg.showModal();
+  input.select();
+}
+$('btn_pageNow').addEventListener('click', askGoto);
+
+// ---------- 몰입형(위 바 감추기) ----------
+// 손가락으로 문서를 한 번 누르면 위 바를 감추고, 다시 누르면 되돌린다. 마우스(PC)에서는 쓰지 않는다.
+function setImmersive(on) {
+  const vp = $('sec_viewport');
+  if (document.body.classList.contains('immersive') === on) {
+    return;
+  }
+  // 바가 사라지거나 생기면 문서 영역의 위쪽 끝이 움직인다 — 보던 자리가 그대로 있게 그만큼 스크롤을 옮긴다
+  const before = vp.getBoundingClientRect().top;
+  document.body.classList.toggle('immersive', on);
+  vp.scrollTop += vp.getBoundingClientRect().top - before;
+  updatePageNow();
+}
+$('sec_viewport').addEventListener('click', (e) => {
+  if (e.pointerType !== 'touch' || !viewer.pageCount || !$('sec_searchBar').hidden) {
+    return;
+  }
+  if (!getSelection().isCollapsed) {
+    return;   // 글자를 고르는 중에는 건드리지 않는다
+  }
+  setImmersive(!document.body.classList.contains('immersive'));
+});
+
 // ---------- 검색 ----------
 function openSearch() {
   if (!viewer.pageCount) {
     return;
   }
+  setImmersive(false);
   $('sec_searchBar').hidden = false;
   $('sbx_keyword').focus();
   $('sbx_keyword').select();
@@ -500,8 +594,24 @@ document.addEventListener('pointerdown', (e) => {
   }
 });
 
-// ---------- 앱 정보 ----------
-$('btn_about').addEventListener('click', () => showAbout(host.kind, engineVersion, host.buildDate));
+// ---------- 화면 테마 ----------
+$('btn_theme').addEventListener('click', () => {
+  for (const radio of document.querySelectorAll('#dlg_theme input[name="theme"]')) {
+    radio.checked = radio.value === currentTheme();
+  }
+  $('dlg_theme').showModal();
+});
+$('dlg_theme').addEventListener('change', (e) => {
+  if (e.target.name === 'theme') {
+    setTheme(e.target.value);   // 고르는 즉시 뒤 화면에 적용해 보여 준다
+  }
+});
+$('btn_themeClose').addEventListener('click', () => $('dlg_theme').close());
+
+// ---------- 오픈소스 라이선스 · 앱 정보 ----------
+$('btn_licenses').addEventListener('click', () => showLicenses(host.kind));
+$('btn_licensesClose').addEventListener('click', () => $('dlg_licenses').close());
+$('btn_about').addEventListener('click', () => showAbout(engineVersion, host.buildDate));
 $('btn_aboutClose').addEventListener('click', () => $('dlg_about').close());
 
 // ---------- 단축키 ----------
@@ -550,6 +660,10 @@ window.hwpViewer = {
   },
   afterPrint() {
     clearPrint($('sec_print'));
+  },
+  /** 셸이 시스템의 밝게·어둡게가 바뀌었음을 알린다(Android). */
+  systemThemeChanged() {
+    refreshTheme();
   },
 };
 

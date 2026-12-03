@@ -53,17 +53,25 @@ await page.click('#btn_passwordCancel');
 await page.waitForTimeout(300);
 const pagesAfterCancel = await page.locator('.page').count();
 
-// 3) 앱 정보 + 고지 펼치기
+// 3) 앱 정보, 오픈소스 라이선스 고지 펼치기
 await page.click('#btn_more');   // 더보기 메뉴 안에 있다
 await page.click('#btn_about');
 await page.waitForSelector('#dlg_about[open]');
 const version = await page.textContent('#spa_version');
-const items = await page.locator('#sec_licenses summary').allTextContents();
+const aboutHasLicenses = await page.locator('#dlg_about .licenses').count();
+await page.screenshot({ path: path.join(outDir, 'about-only.png') });
+await page.click('#btn_aboutClose');
+await page.click('#btn_more');
+await page.click('#btn_licenses');
+await page.waitForSelector('#dlg_licenses[open]');
+const intro = await page.locator('#dlg_licenses > p').textContent();
+const items = (await page.locator('#sec_licenses summary').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+await page.screenshot({ path: path.join(outDir, 'licenses-list.png') });
 await page.locator('#sec_licenses details').first().locator('summary').click();
 await page.waitForFunction(() => document.querySelector('#sec_licenses pre')?.textContent.length > 100);
 const licLen = await page.evaluate(() => document.querySelector('#sec_licenses pre').textContent.length);
 await page.screenshot({ path: path.join(outDir, 'about.png') });
 
-console.log(JSON.stringify({ firstMsg, wrongMsg, pages, inputCleared, pagesAfterCancel, version, items, licLen, errors }, null, 2));
+console.log(JSON.stringify({ firstMsg, wrongMsg, pages, inputCleared, pagesAfterCancel, version, aboutHasLicenses, intro, items, licLen, errors }, null, 2));
 await browser.close();
 server.close();
