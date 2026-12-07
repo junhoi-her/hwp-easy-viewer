@@ -5,7 +5,7 @@ HWP·HWPX 문서를 여는 오프라인 뷰어입니다. Android 와 Windows 에
 - 문서는 기기 안에서만 처리합니다. 앱은 인터넷 권한을 쓰지 않고 외부로 요청을 보내지 않습니다.
 - 보기 전용입니다(확대·축소, 문서 내 검색, 인쇄·PDF 저장, 암호 문서 열기). 실험 기능으로 Markdown 내보내기가 있습니다.
 - 광고·계정·유료 기능이 없습니다.
-- 개인정보를 수집하지 않습니다. → [개인정보처리방침](PRIVACY.md)
+- 개인정보를 수집하지 않습니다. → [개인정보처리방침](PRIVACY.md) · [이용약관](TERMS.md)
 
 An offline viewer for HWP/HWPX documents (the Korean word processor format) for Android and Windows.
 Documents are processed on the device only; the app makes no network requests.
@@ -36,3 +36,9 @@ Documents are processed on the device only; the app makes no network requests.
 ## 오픈소스
 
 문서 엔진은 [rhwp](https://github.com/edwardkim/rhwp)(MIT)입니다. 그 밖의 구성요소와 고지 전문은 `web/licenses/`, `web/vendor/rhwp/notices/` 에 있고 앱의 「앱 정보」 화면에서 볼 수 있습니다.
+
+## 이 저장소의 코드
+
+앱 코드(위 오픈소스 구성요소를 뺀 부분)에는 공개 라이선스를 붙이지 않았습니다. 읽고 참고하실 수는 있지만, 복제·수정·재배포할 권리는 드리지 않습니다(모든 권리 보유).
+
+The app code in this repository (excluding the open-source components above) is not released under an open-source license. All rights reserved.

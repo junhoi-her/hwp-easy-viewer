@@ -4,7 +4,7 @@ HWP 간편 뷰어 (HWP Easy Viewer) 개인정보처리방침
 시행일 : 2026년 12월 7일
 
 HWP 간편 뷰어(이하 "앱")는 HWP·HWPX 문서를 기기 안에서 여는 오프라인 뷰어입니다.
-앱을 만든 사람(이하 "개발자")은 이용자의 정보를 수집하지 않습니다.
+앱을 만든 사람(junhoi-her, 이하 "개발자")은 이용자의 정보를 수집하지 않습니다.
 
 1. 개발자가 수집하는 정보
 -------------------------
@@ -57,7 +57,7 @@ Privacy Policy (English summary)
 
 Effective date : December 7, 2026
 
-HWP Easy Viewer is an offline viewer for HWP/HWPX documents. The developer collects no information.
+HWP Easy Viewer is an offline viewer for HWP/HWPX documents. The developer (junhoi-her) collects no information.
 
 - No account, no ads, no analytics, no crash reporting. The developer runs no server.
 - Documents are read and rendered on the device only. Their contents are never sent off the device.
