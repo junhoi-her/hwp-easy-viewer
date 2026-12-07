@@ -7,7 +7,8 @@ import { showAbout, showLicenses } from './about.js';
 import { Viewer } from './viewer.js';
 import { DocumentSearch } from './search.js';
 import { preparePrint, clearPrint, parsePageRange } from './print.js';
-import { host } from './host.js';
+import { host, saveResult } from './host.js';
+import { exportMarkdown, isStopped } from './md-export.js';
 import { initTheme, setTheme, currentTheme, refreshTheme } from './theme.js';
 
 initTheme();
@@ -83,7 +84,7 @@ function setEnabled(on) {
     setImmersive(false);
   }
   document.body.classList.toggle('has-doc', on);   // 문서가 열리면 열기 버튼의 글자를 숨긴다
-  for (const id of ['btn_zoomOut', 'btn_zoomIn', 'btn_search', 'btn_print']) {
+  for (const id of ['btn_zoomOut', 'btn_zoomIn', 'btn_search', 'btn_print', 'btn_exportMd']) {
     $(id).disabled = !on;
   }
 }
@@ -354,6 +355,7 @@ function updatePageNow() {
   pill.hidden = !viewer.pageCount;
   if (viewer.pageCount) {
     pill.textContent = `${viewer.currentPage() + 1} / ${viewer.pageCount}`;
+    pill.setAttribute('aria-label', `쪽 이동, 지금 ${viewer.currentPage() + 1}쪽, 모두 ${viewer.pageCount}쪽`);
   }
   // 몰입형에서는 넘기는 동안에만 잠깐 보인다
   pill.classList.remove('faded');
@@ -581,11 +583,127 @@ window.addEventListener('afterprint', () => {
   }
 });
 
+// ---------- MD 내보내기(실험) ----------
+/** 바꾼 결과를 보여 주고 저장할지 묻는다. 저장을 누르면 그 클릭 안에서 save() 를 불러 { pending: 저장 약속 } 을 돌려준다. 취소하면 null. */
+function confirmExport(result, save) {
+  const dlg = $('dlg_export');
+  const st = result.stats;
+  const parts = [];
+  if (st.headings) parts.push(`제목 ${st.headings}`);
+  if (st.paragraphs) parts.push(`문단 ${st.paragraphs}`);
+  if (st.tables) parts.push(`표 ${st.tables}${st.htmlTables ? `(병합 칸이 있어 HTML 표로 남긴 것 ${st.htmlTables})` : ''}`);
+  if (st.images) parts.push(`그림 ${st.images}`);
+  if (st.equations) parts.push(`수식 ${st.equations}`);
+  let summary = parts.length ? `바꾼 내용 : ${parts.join(' · ')}` : '바꿀 내용이 없습니다.';
+  if (st.failed) summary += ` · 바꾸지 못한 문단 ${st.failed}`;
+  $('spa_exportName').textContent = result.name;
+  $('spa_exportSummary').textContent = summary;
+  $('spa_exportZip').hidden = !result.zipped;
+  return new Promise((resolve) => {
+    const done = (value) => {
+      $('btn_exportSave').onclick = null;
+      $('btn_exportCancel').onclick = null;
+      dlg.oncancel = null;
+      dlg.close();
+      resolve(value);
+    };
+    $('btn_exportSave').onclick = () => done({ pending: save() });   // 저장 대화상자는 클릭(사용자 동작) 안에서 열어야 한다
+    $('btn_exportCancel').onclick = () => done(null);
+    dlg.oncancel = (e) => {
+      e.preventDefault();
+      done(null);
+    };
+    dlg.showModal();
+    $('btn_exportSave').focus();
+  });
+}
+
+// 저장 파일 이름 : 문서 이름에서 확장자를 빼고, 파일 이름에 못 쓰는 글자는 _ 로
+const exportBaseName = (title) => (title.replace(/\.(hwpx?|hml)$/i, '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').trim() || '문서');
+
+let exporting = false;
+async function doExportMd() {
+  if (!viewer.pageCount || exporting) {
+    return;
+  }
+  exporting = true;
+  const seq = openSeq;
+  const stopped = () => seq !== openSeq;   // 바꾸는 사이에 다른 문서가 열리면 그만둔다
+  const doing = 'Markdown 으로 바꾸는 중…';
+  try {
+    $('sec_progress').hidden = false;
+    status(doing, 0);
+    await nextPaint();
+    const result = await exportMarkdown(viewer.doc, exportBaseName(docTitle), {
+      onProgress: (r) => status(`${doing} ${Math.round(r * 100)}%`, 0),
+      shouldStop: stopped,
+    });
+    $('sec_progress').hidden = true;
+    status('');
+    if (stopped()) {
+      return;
+    }
+    const saving = await confirmExport(result, () => host.saveFile(result.name, result.mime, result.bytes));
+    if (!saving) {
+      return;
+    }
+    if (host.kind === 'android') {
+      status('저장할 곳을 고르는 중…', 0);
+    }
+    const r = await saving.pending;
+    // 저장 창에서 이름을 바꿨을 수 있으므로 파일 이름은 적지 않는다
+    status(r === 'saved' ? '저장했습니다.' : r === 'cancel' ? '저장을 취소했습니다.' : `${result.name} 내려받기를 시작했습니다.`, 4000);
+  } catch (err) {
+    if (isStopped(err) || stopped()) {
+      return;
+    }
+    console.error(err);
+    status('Markdown 으로 내보내지 못했습니다.', 5000);
+  } finally {
+    exporting = false;
+    if (!stopped()) {
+      $('sec_progress').hidden = true;
+    }
+  }
+}
+$('btn_exportMd').addEventListener('click', doExportMd);
+
 // ---------- 더보기 메뉴 ----------
-function setMenu(open) {
+function menuItems() {
+  return [...document.querySelectorAll('#sec_menu [role=menuitem]:not(:disabled)')];
+}
+function setMenu(open, { focus = false } = {}) {
+  const wasOpen = !$('sec_menu').hidden;
   $('sec_menu').hidden = !open;
   $('btn_more').setAttribute('aria-expanded', String(open));
+  if (open) {
+    menuItems()[0]?.focus();   // 키보드로 바로 고를 수 있게 첫 항목으로
+  } else if (focus && wasOpen) {
+    $('btn_more').focus();     // Esc 로 닫으면 연 자리로 돌아간다
+  }
 }
+// 메뉴 안 키보드 이동 : 위·아래 화살표(끝에서 돌아감), Home·End, Tab 으로 벗어나면 닫는다
+$('sec_menu').addEventListener('keydown', (e) => {
+  const items = menuItems();
+  const at = items.indexOf(document.activeElement);
+  let to = -1;
+  if (e.key === 'ArrowDown') {
+    to = (at + 1) % items.length;
+  } else if (e.key === 'ArrowUp') {
+    to = (at - 1 + items.length) % items.length;
+  } else if (e.key === 'Home') {
+    to = 0;
+  } else if (e.key === 'End') {
+    to = items.length - 1;
+  } else if (e.key === 'Tab') {
+    setMenu(false);
+    return;
+  }
+  if (to >= 0) {
+    e.preventDefault();
+    items[to].focus();
+  }
+});
 $('btn_more').addEventListener('click', () => setMenu($('sec_menu').hidden));
 $('sec_menu').addEventListener('click', () => setMenu(false));   // 항목을 고르면 닫는다
 document.addEventListener('pointerdown', (e) => {
@@ -627,7 +745,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     doPrint();
   } else if (e.key === 'Escape' && !$('sec_menu').hidden) {
-    setMenu(false);
+    setMenu(false, { focus: true });
   } else if (e.key === 'F3') {
     e.preventDefault();
     move(e.shiftKey ? -1 : 1);
@@ -660,6 +778,10 @@ window.hwpViewer = {
   },
   afterPrint() {
     clearPrint($('sec_print'));
+  },
+  /** 셸이 내보낸 파일 저장 결과를 알린다(Android) : 'saved' | 'cancel' | 'error' */
+  saveResult(id, result) {
+    saveResult(id, result);
   },
   /** 셸이 시스템의 밝게·어둡게가 바뀌었음을 알린다(Android). */
   systemThemeChanged() {

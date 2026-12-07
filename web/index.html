@@ -42,10 +42,14 @@
   </header>
 
   <!-- 더보기 메뉴 : 자주 쓰지 않는 기능을 모은다 -->
-  <div id="sec_menu" class="menu" role="menu" hidden>
+  <div id="sec_menu" class="menu" role="menu" aria-label="더보기" hidden>
     <button id="btn_print" type="button" role="menuitem" disabled>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8V4h10v4"/><rect x="3.5" y="8" width="17" height="8.5" rx="1.5"/><path d="M7 14h10v6H7z"/></svg>
       인쇄 · PDF 저장
+    </button>
+    <button id="btn_exportMd" type="button" role="menuitem" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.500a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.500V8h4"/><path d="M12 10.500v6.500M9.200 14.300 12 17l2.800-2.700"/></svg>
+      MD 내보내기(실험)
     </button>
     <button id="btn_theme" type="button" role="menuitem">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg>
@@ -62,11 +66,11 @@
   </div>
 
   <div id="sec_searchBar" class="searchbar" hidden>
-    <input id="sbx_keyword" type="search" placeholder="찾을 내용" autocomplete="off" enterkeyhint="search">
-    <span id="spa_searchCount" class="count"></span>
-    <button id="btn_prev" type="button" title="이전 결과">▲</button>
-    <button id="btn_next" type="button" title="다음 결과">▼</button>
-    <button id="btn_closeSearch" type="button" title="검색 닫기">✕</button>
+    <input id="sbx_keyword" type="search" placeholder="찾을 내용" aria-label="찾을 내용" autocomplete="off" enterkeyhint="search">
+    <span id="spa_searchCount" class="count" role="status"></span>
+    <button id="btn_prev" type="button" title="이전 결과" aria-label="이전 결과"><span aria-hidden="true">▲</span></button>
+    <button id="btn_next" type="button" title="다음 결과" aria-label="다음 결과"><span aria-hidden="true">▼</span></button>
+    <button id="btn_closeSearch" type="button" title="검색 닫기" aria-label="검색 닫기"><span aria-hidden="true">✕</span></button>
   </div>
 
   <!-- 문서 열기 진행 막대(불확정). 엔진이 진행률을 알려 주지 않아 흐르는 막대만 보여 준다. -->
@@ -74,7 +78,7 @@
     <div class="progress-track"><div class="progress-bar"></div></div>
   </div>
 
-  <main id="sec_viewport" class="viewport">
+  <main id="sec_viewport" class="viewport" tabindex="0" aria-label="문서">
     <div id="sec_empty" class="empty">
       <p>HWP·HWPX 문서를 열어 주세요.</p>
       <button id="btn_openEmpty" type="button" class="big-button">
@@ -91,11 +95,11 @@
   <!-- 쪽 표시 : "3 / 184". 누르면 쪽 번호로 이동 -->
   <button id="btn_pageNow" type="button" class="page-pill" title="쪽 이동" hidden></button>
 
-  <div id="sec_status" class="status" hidden></div>
+  <div id="sec_status" class="status" role="status" hidden></div>
 
-  <dialog id="dlg_goto" class="dialog">
+  <dialog id="dlg_goto" class="dialog" aria-labelledby="hdg_goto">
     <form id="frm_goto" novalidate>
-      <h2>쪽 이동</h2>
+      <h2 id="hdg_goto">쪽 이동</h2>
       <p id="spa_gotoMsg"></p>
       <input id="num_goto" type="number" inputmode="numeric" min="1" step="1" autocomplete="off" enterkeyhint="go" aria-label="이동할 쪽">
       <div class="dialog-buttons">
@@ -105,8 +109,8 @@
     </form>
   </dialog>
 
-  <dialog id="dlg_theme" class="dialog">
-    <h2>화면 테마</h2>
+  <dialog id="dlg_theme" class="dialog" aria-labelledby="hdg_theme">
+    <h2 id="hdg_theme">화면 테마</h2>
     <label class="choice"><input type="radio" name="theme" value="system"><span>시스템 설정에 맞춤</span></label>
     <label class="choice"><input type="radio" name="theme" value="light"><span>밝게</span></label>
     <label class="choice"><input type="radio" name="theme" value="sepia"><span>미색</span></label>
@@ -116,11 +120,11 @@
     </div>
   </dialog>
 
-  <dialog id="dlg_password" class="dialog">
+  <dialog id="dlg_password" class="dialog" aria-labelledby="hdg_password">
     <form id="frm_password">
-      <h2>암호가 걸린 문서</h2>
+      <h2 id="hdg_password">암호가 걸린 문서</h2>
       <p id="spa_passwordMsg">문서를 열 암호를 입력해 주세요.</p>
-      <input id="sct_password" type="password" autocomplete="off" enterkeyhint="done">
+      <input id="sct_password" type="password" autocomplete="off" enterkeyhint="done" aria-label="문서 암호" aria-describedby="spa_passwordMsg">
       <div class="dialog-buttons">
         <button id="btn_passwordCancel" type="button">취소</button>
         <button id="btn_passwordOk" type="submit">열기</button>
@@ -129,9 +133,9 @@
   </dialog>
 
   <!-- 인쇄할 쪽 고르기 : 전체 / 현재 쪽 / 범위. 고른 쪽만 준비해 OS 인쇄 화면으로 넘긴다 -->
-  <dialog id="dlg_print" class="dialog">
+  <dialog id="dlg_print" class="dialog" aria-labelledby="hdg_print">
     <form id="frm_print">
-      <h2>인쇄 · PDF 저장</h2>
+      <h2 id="hdg_print">인쇄 · PDF 저장</h2>
       <label class="choice"><input id="rdo_printAll" type="radio" name="printScope" value="all" checked><span id="spa_printAll">전체</span></label>
       <label class="choice"><input id="rdo_printCurrent" type="radio" name="printScope" value="current"><span id="spa_printCurrent">현재 쪽</span></label>
       <label class="choice"><input id="rdo_printRange" type="radio" name="printScope" value="range"><span>범위 지정</span></label>
@@ -144,23 +148,37 @@
     </form>
   </dialog>
 
+  <!-- MD 내보내기(실험) : 바꾼 결과를 알려 주고, 저장을 누르면 저장 대화상자를 띄운다(저장 대화상자는 클릭 안에서 열어야 한다) -->
+  <dialog id="dlg_export" class="dialog" aria-labelledby="hdg_export">
+    <h2 id="hdg_export">MD 내보내기(실험)</h2>
+    <p id="spa_exportName" class="export-name"></p>
+    <p id="spa_exportSummary"></p>
+    <p id="spa_exportZip" hidden>그림이 있어 Markdown 파일과 images 폴더를 ZIP 파일 하나로 묶었습니다.</p>
+    <p>실험 기능입니다. 머리말·꼬리말, 각주, 표 안의 글상자·수식, 자동 번호 문자는 빠지고, 수식은 원래 수식 문장 그대로 남습니다.</p>
+    <div class="dialog-buttons">
+      <button id="btn_exportCancel" type="button">취소</button>
+      <button id="btn_exportSave" type="button" class="primary">저장</button>
+    </div>
+  </dialog>
+
   <!-- 앱 정보 : 아이콘·이름·버전을 가운데에 두고 아래에 "항목 — 값" 줄을 놓는다 -->
-  <dialog id="dlg_about" class="dialog dialog-about">
+  <dialog id="dlg_about" class="dialog dialog-about" aria-labelledby="hdg_about">
     <img class="about-icon" src="img/app-icon.svg" alt="" width="88" height="88">
-    <h2>HWP 간편 뷰어</h2>
+    <h2 id="hdg_about">HWP 간편 뷰어</h2>
     <p id="spa_version" class="about-version"></p>
     <hr>
     <dl class="about-lines">
       <dt>문서 엔진</dt><dd id="spa_engine"></dd>
       <dt>지원 형식</dt><dd>HWP · HWPX</dd>
+      <dt>개인정보</dt><dd>수집하지 않음</dd>
     </dl>
     <div class="dialog-buttons">
       <button id="btn_aboutClose" type="button" class="text-button">확인</button>
     </div>
   </dialog>
   <!-- 오픈소스 라이선스 고지 : 갈래별 목록(이름·버전·라이선스), 항목을 누르면 고지 원문을 펼친다 -->
-  <dialog id="dlg_licenses" class="dialog dialog-wide dialog-licenses">
-    <h2>오픈소스 라이선스 고지</h2>
+  <dialog id="dlg_licenses" class="dialog dialog-wide dialog-licenses" aria-labelledby="hdg_licenses">
+    <h2 id="hdg_licenses">오픈소스 라이선스 고지</h2>
     <p>본 애플리케이션은 아래의 오픈소스 소프트웨어를 포함하고 있습니다.</p>
     <div id="sec_licenses" class="licenses"></div>
     <div class="dialog-buttons">

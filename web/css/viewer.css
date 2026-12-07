@@ -5,15 +5,22 @@
   --surface: #ffffff;       /* 메뉴·대화상자·버튼 바탕 */
   --line: #d0d4da;
   --fg: #222222;
-  --fg-dim: var(--fg-dim);
+  --fg-dim: #5f6368;        /* 흐린 글자 — 바탕·판 위에서 명암비 4.5 이상 */
   --icon: #3c4043;
-  --press: var(--press);         /* 눌렀을 때 */
-  --code-bg: var(--code-bg);
+  --press: #eceef1;         /* 눌렀을 때 */
+  --code-bg: #f3f4f6;
+  --field-line: #868c94;    /* 입력란 테두리 — 판 위에서 명암비 3 이상 */
+  --error: #c62828;
+  --page-dim: #6b7075;      /* 종이 위 안내 글자 */
   --accent: #2f6fd6;
   --accent-text: #2f6fd6;   /* 바탕 위에 글자로 쓰는 강조색 */
   --hit: rgba(255, 200, 0, 0.45);
   --hit-current: rgba(255, 110, 0, 0.55);
 }
+/* 키보드로 옮겨 다닐 때 지금 자리 표시 — 어느 테마에서도 보이게 강조색 테두리 */
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.viewport:focus-visible { outline-offset: -2px; }
+
 /* 테마 — main.js(theme.js)가 <html data-theme> 를 건다. 시스템 설정은 light·dark 로 풀려서 온다. */
 :root[data-theme="sepia"] {
   --bg: #e6dcc6;
@@ -21,10 +28,13 @@
   --surface: #fbf6ea;
   --line: #d6c9ab;
   --fg: #3b3226;
-  --fg-dim: #75684f;
+  --fg-dim: #665a43;
   --icon: #5b4f3c;
   --press: #ece2cb;
   --code-bg: #efe6d0;
+  --accent-text: #2a62c0;
+  --field-line: #96865f;
+  --page-dim: #665a43;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -38,6 +48,9 @@
   --press: #30343a;
   --code-bg: #1a1c20;
   --accent-text: #7fb0ff;
+  --field-line: #7a808a;
+  --error: #ff8a80;
+  --page-dim: #9aa0a8;
 }
 
 * { box-sizing: border-box; }
@@ -198,7 +211,7 @@ body { display: flex; flex-direction: column; }
   min-width: 0;
   height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: 6px;
   background: var(--surface);
   color: var(--fg);
@@ -284,7 +297,7 @@ body { display: flex; flex-direction: column; }
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #aaa;
+  color: var(--page-dim);
   font-size: 13px;
 }
 
@@ -344,14 +357,14 @@ body { display: flex; flex-direction: column; }
   color: var(--fg);
   height: 40px;
   padding: 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: 6px;
   font-size: 16px;
 }
 /* 인쇄할 쪽 고르기 — 한 줄에 하나씩, 손가락으로 누르기 좋은 높이 */
 .dialog .choice { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; }
 .dialog .choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-.dialog .dialog-error { margin: 8px 0 0; color: #c62828; }
+.dialog .dialog-error { margin: 8px 0 0; color: var(--error); }
 .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .dialog-buttons button {
   min-width: 72px;
@@ -362,7 +375,8 @@ body { display: flex; flex-direction: column; }
   color: var(--fg);
   font-size: 14px;
 }
-.dialog-buttons button[type=submit] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dialog-buttons button[type=submit], .dialog-buttons .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dialog p.export-name { color: var(--fg); font-weight: 600; word-break: break-all; }
 /* 앱 정보 창 — 둥근 판 가운데에 아이콘·이름·버전, 아래에 항목 줄, 오른쪽 아래 글자 버튼 */
 .dialog-about {
   width: min(360px, 90vw);
@@ -475,7 +489,6 @@ body.immersive .toolbar, body.immersive .menu { display: none; }
 :root[data-theme="dark"] .page { background: #1b1c1f; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
 :root[data-theme="dark"] .page-inner > svg { filter: invert(0.9) hue-rotate(180deg); }
 :root[data-theme="dark"] .page-inner > svg image { filter: invert(1) hue-rotate(180deg); }
-:root[data-theme="dark"] .page .loading { color: #666; }
 
 .print-root { display: none; }
 

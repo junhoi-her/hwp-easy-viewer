@@ -56,6 +56,39 @@ class MainActivity : ComponentActivity() {
         fileCallback = null
     }
 
+    // 내보낸 파일 저장(MD 내보내기) — SAF 「다른 이름으로 저장」. 사용자가 고른 파일 하나에만 쓴다(저장소 권한 없음).
+    // 웹이 base64 조각으로 넘긴 내용을 앱 캐시의 임시 파일(export/)에 모았다가, 고른 곳에 복사하고 지운다.
+    private class PendingSave(val id: String, val file: java.io.File, val mime: String)
+    @Volatile private var pendingSave: PendingSave? = null
+    private val createMd = registerForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { finishSave(it) }
+    private val createZip = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { finishSave(it) }
+
+    private fun exportDir() = java.io.File(cacheDir, "export")
+
+    private fun finishSave(uri: Uri?) {
+        val save = pendingSave ?: return
+        pendingSave = null
+        // 큰 파일 복사로 화면이 멈추지 않게 따로 돌린다
+        Thread {
+            val result = if (uri == null) {
+                "cancel"
+            } else {
+                runCatching {
+                    contentResolver.openOutputStream(uri, "wt")?.use { out ->
+                        save.file.inputStream().use { it.copyTo(out) }
+                    } ?: error("출력 스트림 없음")
+                    "saved"
+                }.getOrElse { "error" }
+            }
+            save.file.delete()
+            runOnUiThread {
+                if (pageReady) {
+                    webView.evaluateJavascript("window.hwpViewer && hwpViewer.saveResult(${JSONObject.quote(save.id)}, '$result')", null)
+                }
+            }
+        }.start()
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,6 +110,9 @@ class MainActivity : ComponentActivity() {
             WindowInsetsCompat.CONSUMED
         }
         setContentView(root)
+
+        // 지난 실행에서 저장하다 남은 임시 파일 정리
+        exportDir().listFiles()?.forEach { it.delete() }
 
         handleIntent(intent)
         if (!WebViewRequirement.check(this)) {
@@ -178,6 +214,49 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun systemDark(): Boolean = isSystemDark(resources.configuration)
+
+        // ----- 내보낸 파일 저장 : saveBegin → saveChunk(여러 번) → saveEnd → hwpViewer.saveResult -----
+        // 한 번에 하나만 받는다. 새로 시작하면 이전 임시 파일은 지운다.
+        private var writing: PendingSave? = null
+
+        @JavascriptInterface
+        fun saveBegin(name: String, mime: String): String {
+            if (mime != "text/markdown" && mime != "application/zip") {
+                return ""
+            }
+            val dir = exportDir()
+            dir.mkdirs()
+            dir.listFiles()?.forEach { it.delete() }
+            val id = java.util.UUID.randomUUID().toString()
+            val file = java.io.File(dir, id)
+            file.createNewFile()
+            writing = PendingSave(id, file, mime)
+            return id
+        }
+
+        @JavascriptInterface
+        fun saveChunk(id: String, base64: String): Boolean {
+            val save = writing?.takeIf { it.id == id } ?: return false
+            return runCatching {
+                java.io.FileOutputStream(save.file, true).use { it.write(android.util.Base64.decode(base64, android.util.Base64.NO_WRAP)) }
+            }.isSuccess
+        }
+
+        @JavascriptInterface
+        fun saveEnd(id: String, name: String) {
+            val save = writing?.takeIf { it.id == id } ?: return
+            writing = null
+            val fileName = name.replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1f]"), "_").ifBlank { "문서" }
+            runOnUiThread {
+                pendingSave = save
+                runCatching {
+                    if (save.mime == "application/zip") createZip.launch(fileName) else createMd.launch(fileName)
+                }.onFailure {
+                    // 「다른 이름으로 저장」 화면을 띄울 수 없는 기기
+                    finishSave(null)
+                }
+            }
+        }
 
         @JavascriptInterface
         fun applyBars(dark: Boolean, color: String) {

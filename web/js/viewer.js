@@ -54,6 +54,9 @@ export class Viewer {
       const el = document.createElement('div');
       el.className = 'page';
       el.dataset.page = String(p);
+      // 화면 읽기 프로그램이 쪽 경계를 알 수 있게 한다(글자는 텍스트 레이어가 읽힌다)
+      el.setAttribute('role', 'group');
+      el.setAttribute('aria-label', `${p + 1}쪽`);
       const inner = document.createElement('div');
       inner.className = 'page-inner';
       inner.style.width = `${info.width}px`;

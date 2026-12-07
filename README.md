@@ -3,8 +3,9 @@
 HWP·HWPX 문서를 여는 오프라인 뷰어입니다. Android 와 Windows 에서 같은 화면을 씁니다.
 
 - 문서는 기기 안에서만 처리합니다. 앱은 인터넷 권한을 쓰지 않고 외부로 요청을 보내지 않습니다.
-- 보기 전용입니다(확대·축소, 문서 내 검색, 인쇄·PDF 저장, 암호 문서 열기).
+- 보기 전용입니다(확대·축소, 문서 내 검색, 인쇄·PDF 저장, 암호 문서 열기). 실험 기능으로 Markdown 내보내기가 있습니다.
 - 광고·계정·유료 기능이 없습니다.
+- 개인정보를 수집하지 않습니다. → [개인정보처리방침](PRIVACY.md)
 
 An offline viewer for HWP/HWPX documents (the Korean word processor format) for Android and Windows.
 Documents are processed on the device only; the app makes no network requests.
@@ -17,6 +18,13 @@ Documents are processed on the device only; the app makes no network requests.
 | `android/` | Android 셸(WebView). 패키지 `dev.hwpeasy.viewer` |
 | `desktop/` | Windows 셸(Tauri 2, WebView2) |
 | `spike/scripts/` | 검증용 스크립트 |
+
+## 접근성
+
+- 모든 버튼·입력란에 화면 읽기 프로그램용 이름이 있고, 아이콘 그림은 읽지 않게 숨겼습니다.
+- 글자와 바탕의 명암비는 세 가지 화면 테마 모두 4.5:1 이상(입력란 테두리·초점 표시는 3:1 이상)입니다.
+- Windows 에서는 키보드만으로 쓸 수 있습니다. Tab 으로 이동, 더보기 메뉴는 화살표·Home·End·Esc, 문서는 PageUp·PageDown, 단축키 Ctrl+O(열기)·Ctrl+F(검색)·F3(다음 결과)·Ctrl+P(인쇄).
+- 한계 : 문서의 그림에는 대체 글이 없습니다(문서 형식에서 가져오지 못함). 문서 본문의 색은 원본 그대로라 명암비를 보장하지 못합니다.
 
 ## 빌드
 
