@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 896 896">
   <!-- 앱 정보 창에 쓰는 앱 아이콘. 원본은 design/icon.svg — 바깥 여백만 잘라 냈다(원본을 고치면 여기도 맞춘다). -->
-  <rect x="64" y="64" width="896" height="896" fill="#2f6fd6"/>
+  <rect x="64" y="64" width="896" height="896" fill="#2f4b7c"/>
   <path d="M300 220 h300 l140 140 v440 a24 24 0 0 1 -24 24 h-416 a24 24 0 0 1 -24 -24 v-556 a24 24 0 0 1 24 -24z" fill="#ffffff"/>
-  <path d="M600 220 v116 a24 24 0 0 0 24 24 h116z" fill="#cfe0fb"/>
-  <rect x="340" y="420" width="300" height="34" rx="17" fill="#9db9e8"/>
-  <rect x="340" y="490" width="240" height="34" rx="17" fill="#9db9e8"/>
-  <rect x="340" y="560" width="180" height="34" rx="17" fill="#9db9e8"/>
-  <circle cx="610" cy="650" r="110" fill="none" stroke="#1d4fa3" stroke-width="44"/>
-  <path d="M690 730 l110 110" stroke="#1d4fa3" stroke-width="56" stroke-linecap="round"/>
-  <text x="340" y="380" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="92" fill="#2f6fd6">HWP</text>
+  <path d="M600 220 v116 a24 24 0 0 0 24 24 h116z" fill="#d3dbe9"/>
+  <rect x="340" y="420" width="300" height="34" rx="17" fill="#b4c1d8"/>
+  <rect x="340" y="490" width="240" height="34" rx="17" fill="#b4c1d8"/>
+  <rect x="340" y="560" width="180" height="34" rx="17" fill="#b4c1d8"/>
+  <path d="M700 740 l100 100" stroke="#ffffff" stroke-width="84" stroke-linecap="round"/>
+  <circle cx="610" cy="650" r="110" fill="none" stroke="#ffffff" stroke-width="72"/>
+  <circle cx="610" cy="650" r="110" fill="none" stroke="#1b2e50" stroke-width="44"/>
+  <path d="M700 740 l100 100" stroke="#1b2e50" stroke-width="56" stroke-linecap="round"/>
+  <text x="340" y="380" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="92" fill="#2f4b7c">HWP</text>
 </svg>

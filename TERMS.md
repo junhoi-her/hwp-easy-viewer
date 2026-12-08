@@ -1,7 +1,7 @@
 HWP 간편 뷰어 (HWP Easy Viewer) 이용약관
 ==========================================
 
-시행일 : 2026년 12월 7일
+시행일: 2026년 12월 7일
 
 이 약관은 HWP 간편 뷰어(이하 "앱")를 쓰는 조건을 정합니다. 앱을 설치하거나 쓰면 이 약관에 동의한 것으로 봅니다.
 동의하지 않으면 앱을 지우고 쓰지 않으시면 됩니다.
@@ -10,7 +10,7 @@ HWP 간편 뷰어 (HWP Easy Viewer) 이용약관
 ---------------
 - 앱은 HWP·HWPX 문서를 기기 안에서 열어 보여 주는 보기 전용 프로그램입니다(확대·축소, 문서 내 검색, 인쇄·PDF 저장, 암호 문서 열기).
 - 문서를 고치거나 새로 만드는 기능은 없습니다.
-- "실험"이라고 표시한 기능(예 : Markdown 내보내기)은 결과가 완전하지 않을 수 있고, 예고 없이 바뀌거나 없어질 수 있습니다.
+- "실험"이라고 표시한 기능(예: Markdown 내보내기)은 결과가 완전하지 않을 수 있고, 예고 없이 바뀌거나 없어질 수 있습니다.
 
 2. 요금
 -------
@@ -73,13 +73,13 @@ HWP 간편 뷰어 (HWP Easy Viewer) 이용약관
 
 13. 문의
 --------
-소스 저장소의 Issues 에 남겨 주세요 : https://github.com/junhoi-her/hwp-easy-viewer/issues
+소스 저장소의 Issues에 남겨 주세요: https://github.com/junhoi-her/hwp-easy-viewer/issues
 
 
 Terms of Use (English summary)
 ==============================
 
-Effective date : December 7, 2026
+Effective date: December 7, 2026
 
 - HWP Easy Viewer is a free, view-only, offline viewer for HWP/HWPX documents. The developer is junhoi-her. There are currently no ads, accounts, or purchases; if ads or paid features are added, these terms and the privacy policy will be updated first.
   Features marked "experimental" may be incomplete and may change or be removed.
@@ -95,4 +95,4 @@ Effective date : December 7, 2026
   These terms do not reduce the rights those licenses give you.
 - "HWP" and "HWPX" are used only as names of document formats. The app is not made, endorsed by, or affiliated with the company that created those formats.
 - The developer may change or stop distributing the app. These terms are governed by the laws of the Republic of Korea.
-- Contact : https://github.com/junhoi-her/hwp-easy-viewer/issues
+- Contact: https://github.com/junhoi-her/hwp-easy-viewer/issues

@@ -98,13 +98,15 @@ await page.tap('#btn_closeSearch');
 
 // ---- 테마 ----
 result.theme = { atStart: await page.evaluate(() => document.documentElement.dataset.theme) };
-for (const name of ['sepia', 'dark']) {
+for (const name of ['sepia', 'dark', 'dark-invert']) {
   await page.tap('#btn_more');
   await page.tap('#btn_theme');
   await page.waitForSelector('#dlg_theme[open]');
   await page.check(`#dlg_theme input[value="${name}"]`);
   result.theme[name] = await page.evaluate(() => ({
     applied: document.documentElement.dataset.theme,
+    paper: document.documentElement.dataset.paper ?? '',
+    svgFilter: getComputedStyle(document.querySelector('.page-inner > svg') ?? document.body).filter,
     bar: getComputedStyle(document.getElementById('hea_toolbar')).backgroundColor,
   }));
   await shot(`ux-theme-${name}-dialog.png`);

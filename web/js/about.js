@@ -3,7 +3,7 @@ export const APP_VERSION = '0.1.0';
 
 export async function showAbout(engineVersion, buildDate = '') {
   const ver = await engineVersion().catch(() => '?');
-  document.getElementById('spa_version').textContent = `버전: ${APP_VERSION}${buildDate ? ` (${buildDate})` : ''}`;
+  document.getElementById('spa_version').textContent = `버전 ${APP_VERSION}${buildDate ? ` (${buildDate})` : ''}`;
   document.getElementById('spa_engine').textContent = `rhwp ${ver}`;
   document.getElementById('dlg_about').showModal();
 }
@@ -16,12 +16,21 @@ export async function showLicenses(platform) {
   const box = document.getElementById('sec_licenses');
   if (!loaded) {
     const list = await (await fetch('licenses/licenses.json')).json();
+    // 갈래 제목은 목록을 넘겨도 위에 붙어 있고(css sticky), 옆에 항목 수를 보인다
+    const items = list.filter((x) => !x.platform || x.platform === platform);
+    const counts = new Map();
+    for (const item of items) {
+      counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+    }
     let category = '';
-    for (const item of list.filter((x) => !x.platform || x.platform === platform)) {
+    for (const item of items) {
       if (item.category !== category) {
         category = item.category;
         const head = document.createElement('h3');
         head.textContent = category;
+        const n = document.createElement('small');
+        n.textContent = `${counts.get(category)}개`;
+        head.append(n);
         box.append(head);
       }
       box.append(licenseItem(item));

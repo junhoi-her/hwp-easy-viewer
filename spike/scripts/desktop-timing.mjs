@@ -13,7 +13,7 @@ for (let i = 0; i < 40 && !browser; i++) {
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => null);
 }
 const page = browser.contexts()[0].pages()[0];
-await page.waitForSelector('#btn_open');
+await page.waitForSelector('#btn_open', { state: 'attached' });   // 문서가 없을 때는 숨어 있다
 await page.setInputFiles('#upd_file', doc);
 await page.waitForSelector('.page svg', { timeout: 120000 });
 await page.evaluate(() => { const i = document.createElement('input'); i.type = 'file'; i.id = 'tmp_timing'; document.body.append(i); });

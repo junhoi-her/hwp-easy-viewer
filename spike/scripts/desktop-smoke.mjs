@@ -35,7 +35,7 @@ const origin = new URL(page.url()).origin;
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
-await page.waitForSelector('#btn_open');
+await page.waitForSelector('#btn_open', { state: 'attached' });   // 문서가 없을 때는 숨어 있다
 const t0 = Date.now();
 await page.setInputFiles('#upd_file', docPath);
 await page.waitForSelector('.page svg', { timeout: 60000 });

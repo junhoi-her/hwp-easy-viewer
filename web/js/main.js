@@ -214,8 +214,7 @@ async function openFrom(read, name) {
     setImmersive(false);
     updateZoom();
     updatePageNow();
-    hideBusy();
-    status(`${viewer.pageCount}쪽`);
+    hideBusy();   // 쪽 수는 위 바(spa_pages)와 쪽 표시가 이미 보여 주므로 따로 알리지 않는다
   } catch (err) {
     console.error(err);
     if (seq !== openSeq) {

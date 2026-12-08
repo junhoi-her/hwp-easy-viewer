@@ -79,12 +79,19 @@
   </div>
 
   <main id="sec_viewport" class="viewport" tabindex="0" aria-label="문서">
-    <div id="sec_empty" class="empty">
-      <p>HWP·HWPX 문서를 열어 주세요.</p>
+    <!-- 빈 화면 : 종이 한 장 그림 + 할 수 있는 일 + 열기 버튼 하나. 위 바의 열기 버튼은 문서가 열린 뒤에만 보인다 -->
+    <div id="sec_empty" class="empty start">
+      <div class="sheet" aria-hidden="true">
+        <span class="sheet-title"></span>
+        <span></span><span></span><span class="short"></span>
+        <span></span><span class="short"></span>
+      </div>
+      <p class="start-lead">한글 문서(HWP·HWPX)를 열어<br>읽고, 찾고, 인쇄합니다.</p>
       <button id="btn_openEmpty" type="button" class="big-button">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18V6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v2"/><path d="M3 18l2.4-7a1 1 0 0 1 .95-.7H21l-2.6 7.7H3z"/></svg>
         문서 열기
       </button>
+      <p class="start-drop">파일을 이 창으로 끌어다 놓아도 열립니다.</p>
     </div>
     <div id="sec_opening" class="empty" hidden>
       <p id="spa_opening"></p>
@@ -111,12 +118,14 @@
 
   <dialog id="dlg_theme" class="dialog" aria-labelledby="hdg_theme">
     <h2 id="hdg_theme">화면 테마</h2>
-    <label class="choice"><input type="radio" name="theme" value="system"><span>시스템 설정에 맞춤</span></label>
-    <label class="choice"><input type="radio" name="theme" value="light"><span>밝게</span></label>
-    <label class="choice"><input type="radio" name="theme" value="sepia"><span>미색</span></label>
-    <label class="choice"><input type="radio" name="theme" value="dark"><span>어둡게</span></label>
+    <!-- 줄마다 이름·설명과 미리보기 칸(바탕 위 종이). 고르는 즉시 적용되므로 버튼은 「닫기」 -->
+    <label class="choice theme-choice"><input type="radio" name="theme" value="system"><span class="choice-text">시스템 설정에 맞춤<small>기기 설정에 따라 밝게 또는 어둡게</small></span><i class="swatch sw-system" aria-hidden="true"></i></label>
+    <label class="choice theme-choice"><input type="radio" name="theme" value="light"><span class="choice-text">밝게</span><i class="swatch sw-light" aria-hidden="true"></i></label>
+    <label class="choice theme-choice"><input type="radio" name="theme" value="sepia"><span class="choice-text">미색<small>흰 종이가 눈부실 때. 표·도장 색은 그대로</small></span><i class="swatch sw-sepia" aria-hidden="true"></i></label>
+    <label class="choice theme-choice"><input type="radio" name="theme" value="dark"><span class="choice-text">어둡게<small>화면만 어둡게, 종이는 원본 흰색</small></span><i class="swatch sw-dark" aria-hidden="true"></i></label>
+    <label class="choice theme-choice"><input type="radio" name="theme" value="dark-invert"><span class="choice-text">어둡게 (문서도 반전)<small>종이도 어둡게 뒤집어 밤에 오래 읽을 때</small></span><i class="swatch sw-invert" aria-hidden="true"></i></label>
     <div class="dialog-buttons">
-      <button id="btn_themeClose" type="button" class="text-button">확인</button>
+      <button id="btn_themeClose" type="button" class="text-button">닫기</button>
     </div>
   </dialog>
 
@@ -169,7 +178,7 @@
     <hr>
     <dl class="about-lines">
       <dt>문서 엔진</dt><dd id="spa_engine"></dd>
-      <dt>지원 형식</dt><dd>HWP · HWPX</dd>
+      <dt>지원 형식</dt><dd>HWP·HWPX</dd>
       <dt>개인정보</dt><dd>수집하지 않음</dd>
     </dl>
     <div class="dialog-buttons">
@@ -179,7 +188,7 @@
   <!-- 오픈소스 라이선스 고지 : 갈래별 목록(이름·버전·라이선스), 항목을 누르면 고지 원문을 펼친다 -->
   <dialog id="dlg_licenses" class="dialog dialog-wide dialog-licenses" aria-labelledby="hdg_licenses">
     <h2 id="hdg_licenses">오픈소스 라이선스 고지</h2>
-    <p>본 애플리케이션은 아래의 오픈소스 소프트웨어를 포함하고 있습니다.</p>
+    <p>이 앱에 들어 있는 오픈소스 소프트웨어와 라이선스입니다. 항목을 누르면 원문이 펼쳐집니다.</p>
     <div id="sec_licenses" class="licenses"></div>
     <div class="dialog-buttons">
       <button id="btn_licensesClose" type="button" class="text-button">확인</button>

@@ -207,7 +207,7 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun setTheme(name: String) {
-            if (name in setOf("system", "light", "sepia", "dark")) {
+            if (name in setOf("system", "light", "sepia", "dark", "dark-invert")) {
                 prefs.edit().putString("theme", name).apply()
             }
         }

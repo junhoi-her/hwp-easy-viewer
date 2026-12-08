@@ -22,7 +22,7 @@ for (let i = 0; i < 40 && !browser; i++) {
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => null);
 }
 const page = browser.contexts()[0].pages()[0];
-await page.waitForSelector('#btn_open');
+await page.waitForSelector('#btn_open', { state: 'attached' });   // 문서가 없을 때는 숨어 있다
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 

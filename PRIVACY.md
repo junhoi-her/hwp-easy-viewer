@@ -1,7 +1,7 @@
 HWP 간편 뷰어 (HWP Easy Viewer) 개인정보처리방침
 ==================================================
 
-시행일 : 2026년 12월 7일
+시행일: 2026년 12월 7일
 
 HWP 간편 뷰어(이하 "앱")는 HWP·HWPX 문서를 기기 안에서 여는 오프라인 뷰어입니다.
 앱을 만든 사람(junhoi-her, 이하 "개발자")은 이용자의 정보를 수집하지 않습니다.
@@ -30,8 +30,8 @@ HWP 간편 뷰어(이하 "앱")는 HWP·HWPX 문서를 기기 안에서 여는 �
 
 4. 제3자 구성 요소
 ------------------
-- 앱은 화면을 그리는 데 운영체제의 구성 요소(Android System WebView, Windows 의 Microsoft Edge WebView2)를 씁니다.
-  이 구성 요소는 각 회사가 만들고 갱신하는 것이며, 그 자체의 동작은 Google·Microsoft 의 방침을 따릅니다.
+- 앱은 화면을 그리는 데 운영체제의 구성 요소(Android System WebView, Windows의 Microsoft Edge WebView2)를 씁니다.
+  이 구성 요소는 각 회사가 만들고 갱신하는 것이며, 그 자체의 동작은 Google·Microsoft의 방침을 따릅니다.
   Android 판에서는 이 구성 요소의 세이프 브라우징과 사용 통계 보내기를 꺼 두었습니다.
 - 앱에 들어 있는 오픈소스 목록은 앱의 「오픈소스 라이선스」 화면에서 볼 수 있습니다.
 
@@ -49,13 +49,13 @@ HWP 간편 뷰어(이하 "앱")는 HWP·HWPX 문서를 기기 안에서 여는 �
 
 8. 문의
 -------
-소스 저장소의 Issues 에 남겨 주세요 : https://github.com/junhoi-her/hwp-easy-viewer/issues
+소스 저장소의 Issues에 남겨 주세요: https://github.com/junhoi-her/hwp-easy-viewer/issues
 
 
 Privacy Policy (English summary)
 ================================
 
-Effective date : December 7, 2026
+Effective date: December 7, 2026
 
 HWP Easy Viewer is an offline viewer for HWP/HWPX documents. The developer (junhoi-her) collects no information.
 
@@ -70,4 +70,4 @@ HWP Easy Viewer is an offline viewer for HWP/HWPX documents. The developer (junh
   Those components are made and updated by Google and Microsoft and follow their policies.
   On Android, Safe Browsing and usage-statistics reporting of that component are turned off.
 - Because nothing is collected, there is nothing to access or delete. Uninstalling the app removes the stored setting.
-- Contact : https://github.com/junhoi-her/hwp-easy-viewer/issues
+- Contact: https://github.com/junhoi-her/hwp-easy-viewer/issues

@@ -12,8 +12,13 @@
   --field-line: #868c94;    /* 입력란 테두리 — 판 위에서 명암비 3 이상 */
   --error: #c62828;
   --page-dim: #6b7075;      /* 종이 위 안내 글자 */
-  --accent: #2f6fd6;
-  --accent-text: #2f6fd6;   /* 바탕 위에 글자로 쓰는 강조색 */
+  /* 강조색 : 쪽빛(전통 쪽 염료의 남색). 버튼·선택·검색 강조에만 쓴다 */
+  --accent: #2f4b7c;
+  --accent-text: #2f4b7c;   /* 바탕 위에 글자로 쓰는 강조색 */
+  --accent-soft: #dfe5ef;   /* 강조색 옅은 바탕 — 문서가 열린 뒤 위 바의 열기 버튼 */
+  --accent-wash: rgba(47, 75, 124, 0.14);   /* 눌림·진행 막대 바탕 */
+  --select: rgba(47, 75, 124, 0.32);
+  --sheet: #ffffff;         /* 빈 화면 종이 그림 */
   --hit: rgba(255, 200, 0, 0.45);
   --hit-current: rgba(255, 110, 0, 0.55);
 }
@@ -32,7 +37,9 @@
   --icon: #5b4f3c;
   --press: #ece2cb;
   --code-bg: #efe6d0;
-  --accent-text: #2a62c0;
+  --accent-text: #2f4b7c;
+  --accent-soft: #e4dcc8;
+  --sheet: #fbf6ea;
   --field-line: #96865f;
   --page-dim: #665a43;
 }
@@ -47,7 +54,12 @@
   --icon: #c4c8ce;
   --press: #30343a;
   --code-bg: #1a1c20;
-  --accent-text: #7fb0ff;
+  --accent: #3e5f9a;
+  --accent-text: #9db4de;
+  --accent-soft: #2a3446;
+  --accent-wash: rgba(157, 180, 222, 0.16);
+  --select: rgba(157, 180, 222, 0.35);
+  --sheet: #24272c;
   --field-line: #7a808a;
   --error: #ff8a80;
   --page-dim: #9aa0a8;
@@ -127,7 +139,10 @@ body { display: flex; flex-direction: column; }
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 .open-button { height: 40px; min-width: 40px; margin-right: 6px; padding: 0 12px 0 10px; border-radius: 10px; font-size: 15px; }
-.has-doc .open-button { padding: 0; }
+/* 문서가 없을 때는 빈 화면의 큰 버튼 하나만 둔다. 문서가 열리면 위 바에 옅은 쪽빛 버튼으로 나타나 제목이 주인공이 된다 */
+body:not(.has-doc) .open-button { display: none; }
+body:not(.has-doc) .toolbar .title-box { padding-left: 12px; }
+.has-doc .open-button { padding: 0; background: var(--accent-soft); color: var(--accent-text); box-shadow: none; }
 .has-doc .open-button span { display: none; }
 .big-button { height: 48px; margin-top: 8px; padding: 0 22px 0 18px; border-radius: 24px; font-size: 16px; }
 .open-button:active, .big-button:active { filter: brightness(0.88); }
@@ -167,7 +182,7 @@ body { display: flex; flex-direction: column; }
 }
 .toolbar .title { font-size: 16px; font-weight: 500; line-height: 22px; }
 .toolbar .subtitle { font-size: 12px; line-height: 16px; color: var(--fg-dim); }
-.toolbar .zoom { min-width: 48px; text-align: center; font-size: 13px; }
+.toolbar .zoom { min-width: 48px; text-align: center; font-size: 13px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
 
 /* 좁은 화면 : 확대·축소는 두 손가락으로 하므로 버튼을 숨기고 제목에 자리를 준다 */
 @media (max-width: 600px) {
@@ -234,7 +249,7 @@ body { display: flex; flex-direction: column; }
   top: 0;
   height: 3px;
   overflow: hidden;
-  background: rgba(47, 111, 214, 0.18);
+  background: var(--accent-wash);
 }
 .progress-bar {
   width: 40%;
@@ -265,6 +280,39 @@ body { display: flex; flex-direction: column; }
   color: var(--fg-dim);
   text-align: center;
   padding: 24px;
+}
+
+/* 빈 화면 — 개성은 여기 한 곳에만 : 쪽빛 제목 줄이 있는 종이 한 장 */
+.sheet {
+  position: relative;
+  width: 112px;
+  height: 150px;              /* A4 비율에 가깝게 */
+  margin-bottom: 28px;
+  padding: 22px 16px 0;
+  background: var(--sheet);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 10px 24px -12px rgba(0, 0, 0, 0.35);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.sheet::after {                /* 접힌 귀퉁이 */
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(225deg, transparent 50%, var(--line) 50%);
+}
+.sheet span { display: block; height: 4px; border-radius: 2px; background: var(--line); }
+.sheet span.short { width: 62%; }
+.sheet .sheet-title { width: 58%; height: 7px; margin: 0 auto 6px; background: var(--accent-text); }
+.start-lead { margin: 0 0 20px; font-size: 17px; line-height: 1.55; color: var(--fg); }
+.start .big-button { margin-top: 0; }
+.start-drop { display: none; margin: 14px 0 0; font-size: 14px; color: var(--fg-dim); }
+@media (hover: hover) and (pointer: fine) {
+  .start-drop { display: block; }
 }
 
 .pages {
@@ -317,7 +365,7 @@ body { display: flex; flex-direction: column; }
   transform-origin: 0 0;
   cursor: text;
 }
-.text-layer span::selection { background: rgba(47, 111, 214, 0.35); color: transparent; }
+.text-layer span::selection { background: var(--select); color: transparent; }
 
 .hit-layer { position: absolute; left: 0; top: 0; pointer-events: none; }
 .hit-layer div { position: absolute; background: var(--hit); border-radius: 2px; }
@@ -382,7 +430,6 @@ body { display: flex; flex-direction: column; }
   width: min(360px, 90vw);
   max-height: 86vh;
   padding: 24px;
-  border-radius: 28px;
   text-align: center;
 }
 .dialog-about .about-icon {
@@ -406,8 +453,7 @@ body { display: flex; flex-direction: column; }
   text-align: left;
 }
 .about-lines dt { color: var(--fg-dim); }
-.about-lines dd { margin: 0; }
-.dialog-buttons .text-button {
+.about-lines dd { margin: 0; }.dialog-buttons .text-button {
   min-width: 64px;
   border: none;
   border-radius: 19px;
@@ -415,13 +461,25 @@ body { display: flex; flex-direction: column; }
   color: var(--accent-text);
   font-weight: 600;
 }
-.dialog-buttons .text-button:active { background: rgba(47, 111, 214, 0.12); }
+.dialog-buttons .text-button:active { background: var(--accent-wash); }
 
 /* 오픈소스 라이선스 고지 창 — 제목·안내와 확인 버튼은 제자리에 두고 목록만 스크롤한다 */
 .dialog-licenses[open] { display: flex; flex-direction: column; }
 .dialog-licenses p { margin: 0 0 8px; }
 .licenses { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-.licenses h3 { margin: 14px 0 2px; font-size: 13px; font-weight: 600; color: var(--accent-text); }
+/* 갈래 제목 — 목록을 넘겨도 위에 붙어 있어 지금 어느 갈래인지 보인다 */
+.licenses h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 14px 0 4px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.licenses h3 small { margin-left: 6px; font-weight: 400; color: var(--fg-dim); }
 .licenses details { border-bottom: 1px solid var(--line); }
 .licenses summary { display: block; padding: 10px 28px 10px 0; position: relative; cursor: pointer; list-style: none; }
 .licenses summary::-webkit-details-marker { display: none; }
@@ -446,7 +504,7 @@ body { display: flex; flex-direction: column; }
   white-space: pre-wrap;
   word-break: break-word;
   font-size: 12px;
-  max-height: 40vh;
+  max-height: 30vh;   /* 펼친 원문이 창을 다 덮지 않게 — 항목 이름 줄이 같이 보인다 */
   overflow: auto;
   background: var(--code-bg);
   margin: 0 0 10px;
@@ -486,9 +544,45 @@ body.immersive .toolbar, body.immersive .menu { display: none; }
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-:root[data-theme="dark"] .page { background: #1b1c1f; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
-:root[data-theme="dark"] .page-inner > svg { filter: invert(0.9) hue-rotate(180deg); }
-:root[data-theme="dark"] .page-inner > svg image { filter: invert(1) hue-rotate(180deg); }
+/* 어둡게 : 화면(바·바탕)만 어둡고 종이는 원본 그대로 흰색 — 표·도장·그림 색을 바꾸지 않는다(2026-12-08 결정).
+   어두운 바탕 위에서 종이 경계가 깔끔하게 보이도록 1px 테두리를 준다 */
+:root[data-theme="dark"] .page { box-shadow: 0 0 0 1px #2a2e37, 0 2px 8px rgba(0, 0, 0, 0.6); }
+:root[data-theme="dark"]:not([data-paper="invert"]) .page { --page-dim: #6b7075; }   /* 흰 종이 위 안내 글자 */
+:root[data-theme="dark"] .page-pill { background: rgba(70, 74, 82, 0.92); }
+/* 어둡게(문서도 반전) : 종이를 뒤집되 검정까지 가면 답답해서(지적) 0.76 만 — 종이 회색 #3d3d3d, 글자 연한 회색. 그림은 다시 뒤집어 원래 색 */
+:root[data-paper="invert"] .page { background: #3d3d3e; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 8px rgba(0, 0, 0, 0.6); }
+:root[data-paper="invert"] .page-inner > svg { filter: invert(0.76) hue-rotate(180deg); }
+:root[data-paper="invert"] { --hit: rgba(250, 204, 21, 0.32); --hit-current: rgba(251, 146, 60, 0.5); }
+:root[data-paper="invert"] .page-inner > svg image { filter: invert(1) hue-rotate(180deg); }
+/* 화면 테마 창 — 줄마다 이름·설명 + 오른쪽 미리보기 칸(바탕 위 종이 한 장). 칸 색은 각 테마의 실제 값 */
+.dialog .theme-choice { min-height: 52px; padding: 4px 0; }
+.choice-text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.choice-text small { font-size: 12.5px; line-height: 1.35; color: var(--fg-dim); }
+.swatch {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 26px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+  background: var(--sw-bg);
+}
+.swatch::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 4px;
+  width: 14px;
+  height: 18px;
+  background: var(--sw-paper);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.sw-light { --sw-bg: #e9ebee; --sw-paper: #ffffff; }
+.sw-sepia { --sw-bg: #e6dcc6; --sw-paper: #f3e9d2; }
+.sw-dark { --sw-bg: #121316; --sw-paper: #ffffff; }
+.sw-invert { --sw-bg: #121316; --sw-paper: #3d3d3e; }
+.sw-system { --sw-paper: #ffffff; background: linear-gradient(90deg, #e9ebee 50%, #121316 50%); }
+:root[data-theme="dark"] .swatch { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
 
 .print-root { display: none; }
 

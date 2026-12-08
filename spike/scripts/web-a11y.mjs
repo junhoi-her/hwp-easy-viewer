@@ -62,7 +62,7 @@ console.log('명암비');
 const PAIRS = [
   ['--fg', '--surface', 4.5], ['--fg', '--bar', 4.5], ['--fg-dim', '--surface', 4.5], ['--fg-dim', '--bar', 4.5], ['--fg-dim', '--bg', 4.5],
   ['--fg-dim', '--press', 4.5], ['--icon', '--bar', 3], ['--accent-text', '--surface', 4.5], ['--error', '--surface', 4.5],
-  ['--field-line', '--surface', 3], ['--field-line', '--bar', 3], ['--accent-text', '--bg', 3],
+  ['--field-line', '--surface', 3], ['--field-line', '--bar', 3], ['--accent-text', '--bg', 3], ['--accent-text', '--accent-soft', 3],
 ];
 for (const theme of ['light', 'sepia', 'dark']) {
   const bad = await page.evaluate(([theme, pairs]) => {

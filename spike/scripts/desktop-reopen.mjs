@@ -29,7 +29,7 @@ const errors = [];
 page.on('request', (r) => { if (!LOCAL.test(r.url())) external.push(r.url()); });
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await page.waitForSelector('#btn_open');
+await page.waitForSelector('#btn_open', { state: 'attached' });   // 문서가 없을 때는 숨어 있다
 
 const result = { steps: [] };
 const frames = () => page.locator('iframe').count();
