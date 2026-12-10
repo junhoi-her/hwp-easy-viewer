@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "HwpEasyViewer"
+rootProject.name = "EasyHwpViewer"
 include(":app")

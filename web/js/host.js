@@ -100,7 +100,7 @@ function detect() {
     document.head.append(link);
     return {
       // 명조 계열 글자를 이 글꼴로 그린다(svg-safe.js). 시스템에 한글 명조가 없는 기기 대비.
-      serifFallback: 'HEV Myeongjo',
+      serifFallback: 'EHV Myeongjo',
       kind: 'android',
       // 빌드 날짜(Gradle 이 넣는다). Windows 셸에는 아직 없어 버전만 보인다.
       buildDate: window.HwpAndroid.buildDate?.() ?? '',

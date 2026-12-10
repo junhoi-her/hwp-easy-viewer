@@ -1,7 +1,7 @@
 // Windows 앱(Tauri)에서 MD 내보내기(실험) 확인 — 실제 exe + WebView2 CDP.
 // 사용 : node desktop-md-export.mjs <exe> <문서경로> <저장할 경로(.md 또는 .zip)>
 // WebView2 의 저장 대화상자(showSaveFilePicker)가 실제로 뜨는지 보고, 그 창에만 저장 경로를 넣어(ui-save-dialog.ps1) 저장까지 해 본다.
-// 저장 경로는 AppData·Windows 같은 폴더 밖으로 준다 — Chromium 이 그런 폴더는 막는다(예: D:\app\HwpEasyViewer\spike\out\md\x.zip).
+// 저장 경로는 AppData·Windows 같은 폴더 밖으로 준다 — Chromium 이 그런 폴더는 막는다(예: D:\app\EasyHwpViewer\spike\out\md\x.zip).
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';

@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "HWP 간편 뷰어",
-  "mainBinaryName": "HwpEasyViewer",
+  "mainBinaryName": "EasyHwpViewer",
   "version": "0.1.0",
-  "identifier": "dev.hwpeasy.viewer",
+  "identifier": "dev.easyhwp.viewer",
   "build": {
     "frontendDist": "../../web"
   },

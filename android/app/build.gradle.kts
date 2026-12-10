@@ -4,7 +4,7 @@ import java.util.Properties
 
 // 릴리스 서명 정보는 저장소 밖(D:/app/keys)에 둔다. 파일이 없으면 릴리스는 서명 없이 만들어진다.
 val keystoreProps = Properties().apply {
-    val f = rootProject.file("../../keys/hwpeasyviewer-keystore.properties")
+    val f = rootProject.file("../../keys/easyhwpviewer-keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
@@ -14,11 +14,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.hwpeasy.viewer"
+    namespace = "dev.easyhwp.viewer"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "dev.hwpeasy.viewer"
+        applicationId = "dev.easyhwp.viewer"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

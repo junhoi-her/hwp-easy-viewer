@@ -1,4 +1,4 @@
-package dev.hwpeasy.viewer
+package dev.easyhwp.viewer
 
 import android.app.Activity
 import android.app.AlertDialog

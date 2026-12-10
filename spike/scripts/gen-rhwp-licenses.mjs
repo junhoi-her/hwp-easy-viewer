@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 
 const [, , workDir] = process.argv;
 if (!workDir) throw new Error('작업 폴더를 주세요');
-const web = 'D:/app/HwpEasyViewer/web';
+const web = 'D:/app/EasyHwpViewer/web';
 const notices = `${web}/vendor/rhwp/notices`;
 const cargoSrc = 'D:/app/tools/rust/cargo/registry/src';
 const CATEGORY = '문서 엔진 구성 요소';

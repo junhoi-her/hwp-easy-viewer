@@ -1,5 +1,5 @@
 [package]
-name = "hwp-easy-viewer"
+name = "easy-hwp-viewer"
 version = "0.1.0"
 description = "HWP 간편 뷰어 (Windows)"
 edition = "2021"

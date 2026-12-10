@@ -73,7 +73,7 @@ HWP 간편 뷰어 (HWP Easy Viewer) 이용약관
 
 13. 문의
 --------
-소스 저장소의 Issues에 남겨 주세요: https://github.com/junhoi-her/hwp-easy-viewer/issues
+소스 저장소의 Issues에 남겨 주세요: https://github.com/junhoi-her/easy-hwp-viewer/issues
 
 
 Terms of Use (English summary)
@@ -95,4 +95,4 @@ Effective date: December 7, 2026
   These terms do not reduce the rights those licenses give you.
 - "HWP" and "HWPX" are used only as names of document formats. The app is not made, endorsed by, or affiliated with the company that created those formats.
 - The developer may change or stop distributing the app. These terms are governed by the laws of the Republic of Korea.
-- Contact: https://github.com/junhoi-her/hwp-easy-viewer/issues
+- Contact: https://github.com/junhoi-her/easy-hwp-viewer/issues

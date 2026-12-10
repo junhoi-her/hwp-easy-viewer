@@ -9,7 +9,7 @@ const require = createRequire('C:/DEV/claude/e2e/package.json');
 const { chromium } = require('playwright');
 
 const [, , docPath, keyword, outDir] = process.argv;
-const webRoot = 'D:/app/HwpEasyViewer/web';
+const webRoot = 'D:/app/EasyHwpViewer/web';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json' };
 
 const server = http.createServer((req, res) => {

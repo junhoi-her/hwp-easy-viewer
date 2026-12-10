@@ -49,7 +49,7 @@ HWP 간편 뷰어(이하 "앱")는 HWP·HWPX 문서를 기기 안에서 여는 �
 
 8. 문의
 -------
-소스 저장소의 Issues에 남겨 주세요: https://github.com/junhoi-her/hwp-easy-viewer/issues
+소스 저장소의 Issues에 남겨 주세요: https://github.com/junhoi-her/easy-hwp-viewer/issues
 
 
 Privacy Policy (English summary)
@@ -70,4 +70,4 @@ HWP Easy Viewer is an offline viewer for HWP/HWPX documents. The developer (junh
   Those components are made and updated by Google and Microsoft and follow their policies.
   On Android, Safe Browsing and usage-statistics reporting of that component are turned off.
 - Because nothing is collected, there is nothing to access or delete. Uninstalling the app removes the stored setting.
-- Contact: https://github.com/junhoi-her/hwp-easy-viewer/issues
+- Contact: https://github.com/junhoi-her/easy-hwp-viewer/issues

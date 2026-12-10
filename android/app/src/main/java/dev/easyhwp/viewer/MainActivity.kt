@@ -1,4 +1,4 @@
-package dev.hwpeasy.viewer
+package dev.easyhwp.viewer
 
 import android.annotation.SuppressLint
 import android.content.Intent

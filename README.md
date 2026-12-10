@@ -15,7 +15,7 @@ Documents are processed on the device only; the app makes no network requests.
 | 폴더 | 내용 |
 |---|---|
 | `web/` | 화면과 뷰어(HTML·JS). 두 플랫폼이 함께 쓴다. `web/vendor/rhwp`는 문서 엔진(WASM) |
-| `android/` | Android 셸(WebView). 패키지 `dev.hwpeasy.viewer` |
+| `android/` | Android 셸(WebView). 패키지 `dev.easyhwp.viewer` |
 | `desktop/` | Windows 셸(Tauri 2, WebView2) |
 | `spike/scripts/` | 검증용 스크립트 |
 

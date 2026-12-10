@@ -1,17 +1,17 @@
 /*
  * Android 전용 글꼴. 웹 모듈(host.js)이 Android 에서만 이 파일을 불러온다.
  * Android 8 은 한글 명조체가 없어 바탕·명조 계열이 고딕으로 나온다.
- * svg-safe.js 가 글꼴 목록 끝의 serif 앞에 'HEV Myeongjo' 를 끼워 넣어, 명조 계열 이름이 무엇이든 여기로 온다.
+ * svg-safe.js 가 글꼴 목록 끝의 serif 앞에 'EHV Myeongjo' 를 끼워 넣어, 명조 계열 이름이 무엇이든 여기로 온다.
  * 글꼴 : 나눔명조(SIL OFL 1.1, 원본 TTF 그대로 — 변환·서브셋 하지 않는다).
  */
 @font-face {
-  font-family: 'HEV Myeongjo';
+  font-family: 'EHV Myeongjo';
   src: url('NanumMyeongjo-Regular.ttf') format('truetype');
   font-weight: 100 599;
   font-style: normal;
 }
 @font-face {
-  font-family: 'HEV Myeongjo';
+  font-family: 'EHV Myeongjo';
   src: url('NanumMyeongjo-Bold.ttf') format('truetype');
   font-weight: 600 900;
   font-style: normal;

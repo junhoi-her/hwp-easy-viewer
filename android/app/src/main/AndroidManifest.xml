@@ -14,7 +14,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
-        android:theme="@style/Theme.HwpEasyViewer"
+        android:theme="@style/Theme.EasyHwpViewer"
         tools:targetApi="35">
 
         <!-- WebView 가 스스로 외부로 보내는 것(세이프 브라우징 조회·사용 통계)을 끈다. -->
